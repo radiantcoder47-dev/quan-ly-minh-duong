@@ -175,7 +175,7 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 2, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Học đội tuyển chiều"),
     makeSlot(crypto.randomUUID(), 2, "17:15", "18:00", "exercise", "fixed", null, [], "Chạy bộ / thể dục"),
     makeSlot(crypto.randomUUID(), 2, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối cùng gia đình & vệ sinh cá nhân"),
-    makeSlot(crypto.randomUUID(), 2, "19:00", "22:30", "TIN", "study", idSegTree, [16, 17, 18], "Code Segment Tree Lazy Propagation"),
+    makeSlot(crypto.randomUUID(), 2, "19:00", "21:30", "TIN", "study", idSegTree, [16, 17, 18], "Code Segment Tree Lazy Propagation"),
 
     // Thứ 3
     makeSlot(crypto.randomUUID(), 3, "04:30", "06:00", "TIN", "study", idTplt, [1, 2], "Tarjan tìm TPLT mạnh"),
@@ -184,7 +184,7 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 3, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 3, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & nghỉ ngơi"),
     makeSlot(crypto.randomUUID(), 3, "19:00", "20:30", "IELTS", "fixed", null, [], "Lớp học IELTS"),
-    makeSlot(tueIeltsId, 3, "20:30", "22:30", "BT IELTS", "study", idIelts, [5], "Làm full Test 5 Reading"),
+    makeSlot(tueIeltsId, 3, "20:30", "21:30", "BT IELTS", "study", idIelts, [5], "Làm full Test 5 Reading"),
 
     // Thứ 4
     makeSlot(crypto.randomUUID(), 4, "04:30", "06:00", "TIN", "study", idKhopCau, [7, 8], "Hoàn thành nốt chuyên đề Khớp cầu"),
@@ -192,7 +192,7 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 4, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Bồi dưỡng HSG Tin"),
     makeSlot(crypto.randomUUID(), 4, "17:15", "18:00", "exercise", "fixed", null, [], "Chạy bộ / đá bóng"),
     makeSlot(crypto.randomUUID(), 4, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & vệ sinh cá nhân"),
-    makeSlot(crypto.randomUUID(), 4, "19:00", "22:30", "TIN", "study", idSegTree, [19, 20, 21], "Bài tập Fenwick Tree 2D & Segment Tree"),
+    makeSlot(crypto.randomUUID(), 4, "19:00", "21:30", "TIN", "study", idSegTree, [19, 20, 21], "Bài tập Fenwick Tree 2D & Segment Tree"),
 
     // Thứ 5
     makeSlot(crypto.randomUUID(), 5, "04:30", "06:00", "TIN", "study", idDijkstra, [1, 2], "Ôn lại Dijkstra & Priority Queue"),
@@ -201,7 +201,7 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 5, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 5, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & nghỉ ngơi"),
     makeSlot(crypto.randomUUID(), 5, "19:00", "20:30", "IELTS", "fixed", null, [], "Lớp học IELTS"),
-    makeSlot(crypto.randomUUID(), 5, "20:30", "22:30", "BT IELTS", "study", idIelts, [6], "Làm Test 6 & chữa từ vựng"),
+    makeSlot(crypto.randomUUID(), 5, "20:30", "21:30", "BT IELTS", "study", idIelts, [6], "Làm Test 6 & chữa từ vựng"),
 
     // Thứ 6
     makeSlot(crypto.randomUUID(), 6, "04:30", "06:00", "TIN", "study", idTplt, [3, 4], "DAG + Quy hoạch động trên DAG"),
@@ -209,21 +209,21 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 6, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Bồi dưỡng HSG Tin"),
     makeSlot(crypto.randomUUID(), 6, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 6, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & vệ sinh cá nhân"),
-    makeSlot(crypto.randomUUID(), 6, "19:00", "22:30", "TIN", "study", idSegTree, [22, 23, 24], "Giải bài tổng hợp Segment Tree"),
+    makeSlot(crypto.randomUUID(), 6, "19:00", "21:30", "TIN", "study", idSegTree, [22, 23, 24], "Giải bài tổng hợp Segment Tree"),
 
     // Thứ 7
     makeSlot(crypto.randomUUID(), 7, "04:30", "06:00", "TIN", "study", idDijkstra, [3, 4], "Dijkstra biến thể trạng thái"),
     makeSlot(crypto.randomUUID(), 7, "07:30", "10:30", "CÔ HẠNH", "fixed", null, [], "Học chuyên đề cùng cô Hạnh"),
     makeSlot(crypto.randomUUID(), 7, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục cuối tuần"),
     makeSlot(crypto.randomUUID(), 7, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & nghỉ ngơi"),
-    makeSlot(crypto.randomUUID(), 7, "19:00", "22:30", "BT CÔ HẠNH", "study", idCoHanh, [3, 4], "Giải đề cô Hạnh giao về nhà"),
+    makeSlot(crypto.randomUUID(), 7, "19:00", "21:30", "BT CÔ HẠNH", "study", idCoHanh, [3, 4], "Giải đề cô Hạnh giao về nhà"),
 
     // Chủ nhật
     makeSlot(crypto.randomUUID(), 8, "08:00", "11:00", "TIN", "study", idTplt, [5, 6, 7], "Ôn tập đồ thị có hướng cuối tuần"),
     makeSlot(crypto.randomUUID(), 8, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 8, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối cùng gia đình"),
-    makeSlot(crypto.randomUUID(), 8, "19:30", "21:00", "BT IELTS", "study", idIelts, [7], "Luyện đề Reading Test 7"),
-    makeSlot(crypto.randomUUID(), 8, "21:00", "22:30", "BT CÔ HẠNH", "study", idCoHanh, [5], "Hoàn tất bài cuối của cô Hạnh"),
+    makeSlot(crypto.randomUUID(), 8, "19:00", "20:15", "BT IELTS", "study", idIelts, [7], "Luyện đề Reading Test 7"),
+    makeSlot(crypto.randomUUID(), 8, "20:15", "21:30", "BT CÔ HẠNH", "study", idCoHanh, [5], "Hoàn tất bài cuối của cô Hạnh"),
   ];
 
   const sessions: SessionLog[] = [
@@ -246,7 +246,7 @@ function createInitialDemoDb(): DemoDatabase {
       slot_id: tueIeltsId,
       date: addDays(weekStart, 1),
       started_at: `${addDays(weekStart, 1)}T20:32:00+07:00`,
-      checked_in_at: `${addDays(weekStart, 1)}T22:30:00+07:00`,
+      checked_in_at: `${addDays(weekStart, 1)}T21:30:00+07:00`,
       status: "incomplete",
       actual_completed_count: 0,
       completed_problem_indices: [],
@@ -264,7 +264,7 @@ function createInitialDemoDb(): DemoDatabase {
       subject: "TIN",
       day_label: formatVNDayLabel(addDays(weekStart, 2)),
       change_summary:
-        "Ca TIN 19:00-22:30: Giảm mục tiêu từ 4 bài xuống 3 bài (#19, #20, #21)",
+        "Ca TIN 19:00-21:30: Giảm mục tiêu từ 4 bài xuống 3 bài (#19, #20, #21)",
       edit_reason: "Điều chỉnh khối lượng cho vừa sức vì bài Fenwick 2D khá dài",
       created_at: nowIso,
     },

@@ -78,7 +78,7 @@ Nếu bạn muốn **chỉ tài khoản Telegram của em học sinh** mới b�
 Nếu bạn muốn cá nhân hóa sẵn trong giao diện & dữ liệu:
 1. **Tên hiển thị của học sinh / tiêu đề App:** (mặc định đang để *Tự Học Chuyên Tin*).
 2. **Danh mục môn học / Lịch cố định mặc định:** (mặc định gồm `TIN`, `IELTS`, `BT IELTS`, `BT CÔ HẠNH`, `NDU GIFTED SCHOOL`, `CÔ HẠNH`, `exercise`, `eat + go to bath`, `KHÁC`).
-3. **Giờ gửi Báo cáo tổng kết cuối ngày:** (mặc định `22:35` theo giờ Việt Nam `UTC+7`).
+3. **Giờ gửi Báo cáo tổng kết cuối ngày:** (mặc định `21:35` theo giờ Việt Nam `UTC+7`).
 
 ---
 

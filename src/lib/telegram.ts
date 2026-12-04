@@ -350,7 +350,7 @@ export interface DailySlotSummaryItem {
 }
 
 /**
- * Luồng 4 — Báo cáo tổng kết cuối ngày lúc 22:35
+ * Luồng 4 — Báo cáo tổng kết cuối ngày lúc 21:35
  * Xử lý an toàn ngày có 0 ca study (không chia 0 / không hiển thị NaN%).
  */
 export function formatDailySummaryMessage(params: {

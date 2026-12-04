@@ -73,7 +73,7 @@ export function SlotFormModal({
       setSlotType("study");
       setDayOfWeek(defaultDayOfWeek);
       setStartTime("19:00");
-      setEndTime("22:30");
+      setEndTime("21:30");
       setSubject("TIN");
       setTopicId("");
       setTargetIndices([]);
@@ -214,7 +214,7 @@ export function SlotFormModal({
             {initialSlot ? "Chỉnh sửa Ca học" : "Thêm Ca học mới"}
           </DialogTitle>
           <DialogDescription>
-            Hỗ trợ khung giờ từ 04:30 sáng đến 22:30 tối. Sau khi lưu sẽ tự động
+            Hỗ trợ khung giờ từ 04:30 sáng đến 21:30 tối. Sau khi lưu sẽ tự động
             gửi thông báo minh bạch vào nhóm Telegram gia đình.
           </DialogDescription>
         </DialogHeader>

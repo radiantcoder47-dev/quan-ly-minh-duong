@@ -46,7 +46,7 @@ Sử dụng **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **Shadcn/UI*
     │       ├── audit/
     │       │   └── route.ts               # GET lịch sử schedule_audit_logs
     │       ├── cron/
-    │       │   └── tick/route.ts          # Endpoint Cron mỗi 1–5 phút (nhắc vào bàn, nghiệm thu, missed, 22:35)
+    │       │   └── tick/route.ts          # Endpoint Cron mỗi 1–5 phút (nhắc vào bàn, nghiệm thu, missed, 21:35)
     │       └── telegram/
     │           ├── setup/route.ts         # 1-click cấu hình Webhook + Menu Button "📅 Mở App Học Tập"
     │           └── webhook/route.ts       # Xử lý Inline Keyboard callbacks & lệnh bot (/app, /today)
@@ -63,7 +63,7 @@ Sử dụng **Next.js (App Router, TypeScript)**, **Tailwind CSS**, **Shadcn/UI*
     │   │   ├── ProblemGrid.tsx            # Lưới ô [1..N] (Xanh: xong + ngày; Vàng đứt nét: tuần này; Xám: chưa làm)
     │   │   └── TopicFormModal.tsx         # Form thêm/sửa chuyên đề
     │   ├── schedule/
-    │   │   ├── WeeklyPlanner.tsx          # Giao diện chọn ngày (mobile) / lưới 7 ngày (desktop) từ 04:30 - 22:30
+    │   │   ├── WeeklyPlanner.tsx          # Giao diện chọn ngày (mobile) / lưới 7 ngày (desktop) từ 04:30 - 21:30
     │   │   ├── SlotCard.tsx               # Hiển thị ca fixed vs study, trạng thái nghiệm thu
     │   │   └── SlotFormModal.tsx          # Form tạo/sửa ca học (chọn môn -> chuyên đề -> tick bài chưa làm -> lý do)
     │   └── study/
@@ -101,7 +101,7 @@ Toàn bộ cấu trúc được thiết kế trên PostgreSQL (Supabase), chạy
 
 ### Bảng phụ trợ (Chống gửi trùng tin nhắn Cron & lưu tương tác gia đình)
 5. **`notification_dispatches`:**
-   - `id` (`UUID`, PK), `dispatch_key` (`TEXT UNIQUE` — VD: `'start:<slot_id>:2026-12-03'`, `'end:<slot_id>:2026-12-03'`, `'daily:2026-12-03'`), `dispatch_type` (`'start_reminder' | 'end_reminder' | 'daily_summary'`), `telegram_message_id` (`BIGINT`), `metadata` (`JSONB` — lưu danh sách người thân đã bấm `[👏 Khen ngợi]` / `[👀 Đã xem]` trên báo cáo `22:35`), `created_at`.
+   - `id` (`UUID`, PK), `dispatch_key` (`TEXT UNIQUE` — VD: `'start:<slot_id>:2026-12-03'`, `'end:<slot_id>:2026-12-03'`, `'daily:2026-12-03'`), `dispatch_type` (`'start_reminder' | 'end_reminder' | 'daily_summary'`), `telegram_message_id` (`BIGINT`), `metadata` (`JSONB` — lưu danh sách người thân đã bấm `[👏 Khen ngợi]` / `[👀 Đã xem]` trên báo cáo `21:35`), `created_at`.
    - *Lợi ích:* Đảm bảo khi `cron-job.org` hoặc `pg_cron` gọi mỗi 1–5 phút, mỗi thông báo chỉ được gửi **chính xác 1 lần duy nhất** (idempotent), không bao giờ spam nhóm gia đình.
 
 ### Bảo mật & Phân quyền dữ liệu (RLS)
@@ -111,7 +111,7 @@ Toàn bộ cấu trúc được thiết kế trên PostgreSQL (Supabase), chạy
 ### Dữ liệu mẫu (`supabase/seed.sql`)
 - Tự động tính `week_start_date` theo Thứ Hai của **tuần hiện tại theo giờ UTC+7** (`date_trunc('week', (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)::date`) để khi chạy seed xong, mở App lên thấy ngay dữ liệu của tuần hiện tại:
   - 5 chuyên đề Tin học chuẩn (`BFS - DFS` 15/15, `Khớp cầu` 4/8, `TPLT mạnh + DAG` 0/12, `Dijkstra` 0/11, `Segment tree + Fenwick tree` 15/30) + chuyên đề mẫu cho `IELTS` và `BT CÔ HẠNH`.
-  - TKB 7 ngày đầy đủ các ca `NDU GIFTED SCHOOL`, `TIN` (`04:30 - 06:00`, `19:00 - 22:30`), `CÔ HẠNH`, `IELTS`, `BT IELTS`, `exercise`, `eat + go to bath`.
+  - TKB 7 ngày đầy đủ các ca `NDU GIFTED SCHOOL`, `TIN` (`04:30 - 06:00`, `19:00 - 21:30`), `CÔ HẠNH`, `IELTS`, `BT IELTS`, `exercise`, `eat + go to bath`.
 
 ---
 
@@ -140,9 +140,9 @@ Toàn bộ cấu trúc được thiết kế trên PostgreSQL (Supabase), chạy
      - Cửa sổ kích hoạt: từ `end_time` đến `end_time + 15 phút` cho các ca chưa được nghiệm thu (khóa `end:<slot_id>:<YYYY-MM-DD>`).
      - Gửi tin nhắn kèm Inline Keyboard: `[✅ Xong 100% mục tiêu]` và `[📝 Báo cáo chi tiết / Chưa xong]`.
   3. **Tự động cập nhật ca bỏ lỡ (`missed`):**
-     - Các ca `study` trong ngày đã quá `end_time + 30 phút` (hoặc đến thời điểm tổng kết `22:35`) mà vẫn chưa nghiệm thu sẽ tự chuyển `status = 'missed'`.
-  4. **Luồng 4 — Báo cáo tổng kết cuối ngày lúc `22:35`:**
-     - Kích hoạt khi giờ UTC+7 `>= 22:35` và chưa tồn tại khóa `daily:<YYYY-MM-DD>`.
+     - Các ca `study` trong ngày đã quá `end_time + 30 phút` (hoặc đến thời điểm tổng kết `21:35`) mà vẫn chưa nghiệm thu sẽ tự chuyển `status = 'missed'`.
+  4. **Luồng 4 — Báo cáo tổng kết cuối ngày lúc `21:35`:**
+     - Kích hoạt khi giờ UTC+7 `>= 21:35` và chưa tồn tại khóa `daily:<YYYY-MM-DD>`.
      - Tổng hợp: Tỷ lệ hoàn thành toàn ngày, chi tiết từng ca (đúng giờ/trễ, bài đã làm), lý do giải trình các ca `incomplete`/`missed`, và mục **Minh bạch lịch trình** (tổng hợp số lần sửa TKB trong ngày kèm lý do).
      - Kèm nút tương tác cho gia đình: `[👏 Khen ngợi]` và `[👀 Đã xem]`.
 - **Tương thích hạ tầng miễn phí:** Tương thích 100% với **cron-job.org** (gọi mỗi 5 phút) và có kèm đoạn SQL mẫu sẵn sàng cho **Supabase `pg_cron` + `pg_net`**.
@@ -164,7 +164,7 @@ Toàn bộ cấu trúc được thiết kế trên PostgreSQL (Supabase), chạy
 4. **Xử lý Callback trong `/api/telegram/webhook`:**
    - `st:<slotId>:<YYYYMMDD>` → Ghi `started_at`, cập nhật dòng trạng thái ngay trên tin nhắn Telegram (Đúng giờ / Trễ X phút).
    - `ok:<slotId>:<YYYYMMDD>` → Nghiệm thu nhanh 100% mục tiêu, tự động tick xanh các bài trong `topics.completed_indices`, cập nhật tin nhắn xác nhận.
-   - `rx:praise:<YYYYMMDD>` / `rx:seen:<YYYYMMDD>` → Lưu phản hồi của phụ huynh/anh chị vào `notification_dispatches.metadata` và cập nhật trực tiếp danh sách người đã khen ngợi/đã xem ngay dưới bản tin `22:35`.
+   - `rx:praise:<YYYYMMDD>` / `rx:seen:<YYYYMMDD>` → Lưu phản hồi của phụ huynh/anh chị vào `notification_dispatches.metadata` và cập nhật trực tiếp danh sách người đã khen ngợi/đã xem ngay dưới bản tin `21:35`.
 
 ---
 
@@ -174,7 +174,7 @@ Tài liệu được viết bằng Tiếng Việt, phong cách **cầm tay chỉ
 1. **Phần 1: Chuẩn bị & Cài đặt Hệ thống (Từ số 0 lên Online)** — Cài local, tạo Supabase & chạy `schema.sql`/`seed.sql`, lấy 3 khóa, đẩy GitHub & deploy Vercel, thiết lập `cron-job.org` 5 phút/lần với múi giờ `Asia/Ho_Chi_Minh` (kèm tùy chọn `pg_cron`).
 2. **Phần 2: Thiết lập Telegram Bot & Nhúng App vào Telegram** — Tạo Bot qua `@BotFather`, tạo nhóm gia đình, tắt Group Privacy / cấp quyền Admin, lấy `TELEGRAM_FAMILY_CHAT_ID` dạng `-100...`, kích hoạt 1 chạm qua `/api/telegram/setup?secret=...` và kiểm tra nút Menu trên điện thoại.
 3. **Phần 3: Hướng dẫn Sử dụng dành cho Học sinh** — Mở khóa bằng `STUDENT_PIN`, quy trình lập lịch đầu tuần (tạo chuyên đề, lưới ô `[1..N]`, sao chép tuần trước), quy trình sửa lịch đột xuất kèm lý do, và quy trình học & nghiệm thu mỗi ngày (04:30 sáng & tối).
-4. **Phần 4: Hướng dẫn Sử dụng dành cho Phụ huynh & Gia đình** — Cài Telegram & ghim nhóm, mở App ở chế độ *Chỉ xem* (an tâm không thể sửa nhầm), giải thích 4 loại tin nhắn tự động và cách bấm `[👏 Khen ngợi]` / `[👀 Đã xem]` lúc `22:35`.
+4. **Phần 4: Hướng dẫn Sử dụng dành cho Phụ huynh & Gia đình** — Cài Telegram & ghim nhóm, mở App ở chế độ *Chỉ xem* (an tâm không thể sửa nhầm), giải thích 4 loại tin nhắn tự động và cách bấm `[👏 Khen ngợi]` / `[👀 Đã xem]` lúc `21:35`.
 5. **Phần 5: Xử lý Sự cố Thường gặp (Troubleshooting)** — Bảng tra cứu nhanh nguyên nhân & cách khắc phục (Bot không gửi tin, nút bấm xoay vòng, sai múi giờ, quên `STUDENT_PIN`...).
 
 ---
@@ -183,7 +183,7 @@ Tài liệu được viết bằng Tiếng Việt, phong cách **cầm tay chỉ
 
 - Chạy `npm run build` và `npx tsc --noEmit` để đảm bảo không có lỗi TypeScript hay build Next.js.
 - Kiểm tra tính hợp lệ cú pháp SQL của `supabase/schema.sql` và `supabase/seed.sql`.
-- Kiểm thử toàn bộ các hàm xử lý thời gian `Asia/Ho_Chi_Minh` (đổi tuần, thứ 2–8, cửa sổ cron nhắc trước 5 phút, cửa sổ 22:35).
+- Kiểm thử toàn bộ các hàm xử lý thời gian `Asia/Ho_Chi_Minh` (đổi tuần, thứ 2–8, cửa sổ cron nhắc trước 5 phút, cửa sổ 21:35).
 - Kiểm thử luồng bảo mật: xác nhận mọi API ghi trả về `401 Unauthorized` khi thiếu/sai `STUDENT_PIN`, trả về `400 Bad Request` khi `edit_reason` < 10 ký tự.
 - Kiểm thử giao diện trực quan trên trình duyệt ở kích thước Mobile (390×844) và Desktop.
 
@@ -194,7 +194,7 @@ Tài liệu được viết bằng Tiếng Việt, phong cách **cầm tay chỉ
 1. **Bảo vệ nút bấm của học sinh trên Telegram (`STUDENT_TELEGRAM_USER_ID`):**
    - Thêm biến môi trường tùy chọn `STUDENT_TELEGRAM_USER_ID` vào `.env.example` và `src/lib/auth.ts`.
    - Trong `/api/telegram/webhook`, nếu biến này được cấu hình thì chỉ `from.id` khớp với ID của học sinh mới kích hoạt được callback `st:` (vào bàn) và `ok:` (xong 100%); nếu người khác trong nhóm bấm nhầm, trả về `answerCallbackQuery` thông báo *"Chỉ học sinh mới có thể xác nhận ca học này"* (dạng alert).
-2. **Xử lý ngày trống ca tự học lúc `22:35`:**
-   - Trong luồng tổng kết `22:35` (`/api/cron/tick` + `src/lib/telegram.ts`), nếu ngày hôm đó có `0` ca `study`, không tính phần trăm hoàn thành để tránh `NaN%` mà hiển thị thông báo *"Hôm nay không có ca tự học nào được lên lịch"*.
+2. **Xử lý ngày trống ca tự học lúc `21:35`:**
+   - Trong luồng tổng kết `21:35` (`/api/cron/tick` + `src/lib/telegram.ts`), nếu ngày hôm đó có `0` ca `study`, không tính phần trăm hoàn thành để tránh `NaN%` mà hiển thị thông báo *"Hôm nay không có ca tự học nào được lên lịch"*.
 3. **Clone tuần khi chuyên đề cũ đã hoàn thành:**
    - Khi `/api/schedule/clone-week` lọc bỏ các bài đã xong, nếu `target_indices` trở thành mảng rỗng thì vẫn tạo ca học mới với `target_count = 0` và gắn ghi chú nhắc học sinh chọn chuyên đề mới, không trả về lỗi.

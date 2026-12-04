@@ -101,11 +101,11 @@ Nếu bạn đã tải mã nguồn về máy (hoặc clone từ GitHub):
 
 ### Bước 1.4: Cấu hình chạy tự động mỗi 5 phút bằng cron-job.org (Miễn phí)
 
-Gói miễn phí của Vercel chỉ cho chạy Cron 1 lần/ngày, trong khi hệ thống cần kiểm tra nhắc giờ học mỗi 5 phút và tổng kết lúc `22:35`. Giải pháp miễn phí, ổn định nhất là dùng **cron-job.org**:
+Gói miễn phí của Vercel chỉ cho chạy Cron 1 lần/ngày, trong khi hệ thống cần kiểm tra nhắc giờ học mỗi 5 phút và tổng kết lúc `21:35`. Giải pháp miễn phí, ổn định nhất là dùng **cron-job.org**:
 
 1. Đăng ký tài khoản miễn phí tại `https://cron-job.org` và đăng nhập.
 2. Vào **Dashboard → Create cronjob**:
-   - **Title:** `Tu Hoc - Nhac lich & Tong ket 22h35`
+   - **Title:** `Tu Hoc - Nhac lich & Tong ket 21h35`
    - **URL:** `https://<DOMAIN_VERCEL_CUA_BAN>/api/cron/tick`
      *(Thay `<DOMAIN_VERCEL_CUA_BAN>` bằng tên miền Vercel của bạn)*.
    - **Execution schedule (Lịch chạy):** chọn **Every 5 minutes** (hoặc chọn *Custom* và điền `*/5 * * * *` nếu muốn, hoặc `*/1 * * * *` nếu muốn nhắc chính xác từng phút).
@@ -233,7 +233,7 @@ Sau khi đã điền đủ biến môi trường trên Vercel và **Redeploy** t
 1. **✏️ Nhật ký chỉnh sửa lịch trong tuần:** Gửi ngay khi con sửa/xóa/dời ca trong tuần, kèm rõ thay đổi và **lý do của con**.
 2. **⏰ Nhắc vào bàn học (trước 5 phút) & 🏁 Nhắc nghiệm thu cuối ca:** Nhắc con đúng giờ học.
 3. **📘 / 📝 Nhật ký học tập:** Báo ngay về nhóm mỗi khi con bấm *"Bắt đầu ngồi vào bàn"* (đúng giờ hay trễ bao nhiêu phút) và khi con gửi *"Báo cáo nghiệm thu"* cuối ca.
-4. **📊 Báo cáo tổng kết cuối ngày lúc 22:35:** Tổng hợp tỷ lệ hoàn thành trong ngày, giờ vào bàn từng ca, các ca chưa xong/bỏ lỡ kèm lý do giải trình và số lần chỉnh sửa lịch trong ngày.
+4. **📊 Báo cáo tổng kết cuối ngày lúc 21:35:** Tổng hợp tỷ lệ hoàn thành trong ngày, giờ vào bàn từng ca, các ca chưa xong/bỏ lỡ kèm lý do giải trình và số lần chỉnh sửa lịch trong ngày.
 
 ---
 

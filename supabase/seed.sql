@@ -170,7 +170,7 @@ BEGIN
     (v_week_start, 2, '18:00', '19:00', 'eat + go to bath', 'fixed', 'Ăn tối cùng gia đình & vệ sinh cá nhân');
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
-  VALUES (v_week_start, 2, '19:00', '22:30', 'TIN', 'study', v_topic_segtree, 3, ARRAY[16, 17, 18], 'Code Segment Tree Lazy Propagation');
+  VALUES (v_week_start, 2, '19:00', '21:30', 'TIN', 'study', v_topic_segtree, 3, ARRAY[16, 17, 18], 'Code Segment Tree Lazy Propagation');
 
   -- ---------- THỨ 3 (day_of_week = 3) ----------
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
@@ -185,7 +185,7 @@ BEGIN
     (v_week_start, 3, '19:00', '20:30', 'IELTS', 'fixed', 'Lớp học IELTS');
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
-  VALUES (v_week_start, 3, '20:30', '22:30', 'BT IELTS', 'study', v_topic_ielts, 1, ARRAY[5], 'Làm full Test 5 Reading')
+  VALUES (v_week_start, 3, '20:30', '21:30', 'BT IELTS', 'study', v_topic_ielts, 1, ARRAY[5], 'Làm full Test 5 Reading')
   RETURNING id INTO v_slot_past_2;
 
   -- ---------- THỨ 4 (day_of_week = 4) ----------
@@ -200,7 +200,7 @@ BEGIN
     (v_week_start, 4, '18:00', '19:00', 'eat + go to bath', 'fixed', 'Ăn tối & vệ sinh cá nhân');
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
-  VALUES (v_week_start, 4, '19:00', '22:30', 'TIN', 'study', v_topic_segtree, 3, ARRAY[19, 20, 21], 'Bài tập Fenwick Tree 2D & Segment Tree');
+  VALUES (v_week_start, 4, '19:00', '21:30', 'TIN', 'study', v_topic_segtree, 3, ARRAY[19, 20, 21], 'Bài tập Fenwick Tree 2D & Segment Tree');
 
   -- ---------- THỨ 5 (day_of_week = 5) ----------
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
@@ -215,7 +215,7 @@ BEGIN
     (v_week_start, 5, '19:00', '20:30', 'IELTS', 'fixed', 'Lớp học IELTS');
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
-  VALUES (v_week_start, 5, '20:30', '22:30', 'BT IELTS', 'study', v_topic_ielts, 1, ARRAY[6], 'Làm Test 6 & chữa từ vựng');
+  VALUES (v_week_start, 5, '20:30', '21:30', 'BT IELTS', 'study', v_topic_ielts, 1, ARRAY[6], 'Làm Test 6 & chữa từ vựng');
 
   -- ---------- THỨ 6 (day_of_week = 6) ----------
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
@@ -229,7 +229,7 @@ BEGIN
     (v_week_start, 6, '18:00', '19:00', 'eat + go to bath', 'fixed', 'Ăn tối & vệ sinh cá nhân');
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
-  VALUES (v_week_start, 6, '19:00', '22:30', 'TIN', 'study', v_topic_segtree, 3, ARRAY[22, 23, 24], 'Giải bài tổng hợp Segment Tree');
+  VALUES (v_week_start, 6, '19:00', '21:30', 'TIN', 'study', v_topic_segtree, 3, ARRAY[22, 23, 24], 'Giải bài tổng hợp Segment Tree');
 
   -- ---------- THỨ 7 (day_of_week = 7) ----------
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
@@ -242,7 +242,7 @@ BEGIN
     (v_week_start, 7, '18:00', '19:00', 'eat + go to bath', 'fixed', 'Ăn tối & nghỉ ngơi');
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
-  VALUES (v_week_start, 7, '19:00', '22:30', 'BT CÔ HẠNH', 'study', v_topic_co_hanh, 2, ARRAY[3, 4], 'Giải đề cô Hạnh giao về nhà');
+  VALUES (v_week_start, 7, '19:00', '21:30', 'BT CÔ HẠNH', 'study', v_topic_co_hanh, 2, ARRAY[3, 4], 'Giải đề cô Hạnh giao về nhà');
 
   -- ---------- CHỦ NHẬT (day_of_week = 8) ----------
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
@@ -256,8 +256,8 @@ BEGIN
 
   INSERT INTO public.schedule_slots (week_start_date, day_of_week, start_time, end_time, subject, slot_type, topic_id, target_count, target_indices, notes)
   VALUES
-    (v_week_start, 8, '19:30', '21:00', 'BT IELTS', 'study', v_topic_ielts, 1, ARRAY[7], 'Luyện đề Reading Test 7'),
-    (v_week_start, 8, '21:00', '22:30', 'BT CÔ HẠNH', 'study', v_topic_co_hanh, 1, ARRAY[5], 'Hoàn tất bài cuối của cô Hạnh');
+    (v_week_start, 8, '19:00', '20:15', 'BT IELTS', 'study', v_topic_ielts, 1, ARRAY[7], 'Luyện đề Reading Test 7'),
+    (v_week_start, 8, '20:15', '21:30', 'BT CÔ HẠNH', 'study', v_topic_co_hanh, 1, ARRAY[5], 'Hoàn tất bài cuối của cô Hạnh');
 
   -- ==========================================================================
   -- 3. SEED NHẬT KÝ MẪU & LỊCH SỬ KẾ HOẠCH
@@ -278,7 +278,7 @@ BEGIN
     v_slot_past_2,
     v_week_start + 1,
     ((v_week_start + 1)::text || ' 20:32:00+07')::timestamptz,
-    ((v_week_start + 1)::text || ' 22:30:00+07')::timestamptz,
+    ((v_week_start + 1)::text || ' 21:30:00+07')::timestamptz,
     'incomplete',
     0,
     ARRAY[]::integer[],
@@ -292,7 +292,7 @@ BEGIN
       'UPDATE_SLOT',
       'TIN',
       'Thứ 4 (' || to_char(v_week_start + 2, 'DD/MM') || ')',
-      'Ca TIN 19:00-22:30: Giảm mục tiêu từ 4 bài xuống 3 bài (#19, #20, #21)',
+      'Ca TIN 19:00-21:30: Giảm mục tiêu từ 4 bài xuống 3 bài (#19, #20, #21)',
       'Điều chỉnh khối lượng cho vừa sức vì bài Fenwick 2D khá dài'
     );
 END $$;

@@ -71,7 +71,7 @@ Sau khi bản **Redeploy** ở Bước 2 chuyển sang trạng thái **Ready**:
    - **Headers:** bấm **+ Add**:
      - **Key:** `Authorization`
      - **Value:** `Bearer <CRON_SECRET_TRONG_ENV_LOCAL>`
-2. Bấm **Create**, sau đó bấm nút **TEST RUN** ở góc phải — thấy mã **`200 OK`** và nội dung JSON `{ "ok": true, ... }` là hoàn tất toàn bộ hệ thống tự động (nhắc trước 5 phút, nhắc nghiệm thu cuối ca, đánh dấu bỏ lỡ và báo cáo tổng kết `22:35`).
+2. Bấm **Create**, sau đó bấm nút **TEST RUN** ở góc phải — thấy mã **`200 OK`** và nội dung JSON `{ "ok": true, ... }` là hoàn tất toàn bộ hệ thống tự động (nhắc trước 5 phút, nhắc nghiệm thu cuối ca, đánh dấu bỏ lỡ và báo cáo tổng kết `21:35`).
 
 ---
 

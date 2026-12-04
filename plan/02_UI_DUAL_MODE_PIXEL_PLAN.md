@@ -55,9 +55,9 @@ flowchart LR
 | **Bottom Navigation** | Ẩn hoàn toàn trên PC | `0 × 0 px` |
 | **Top Bar** | `W = vw - sidebarW`, `H = 60` | `1210 × 60 px` |
 | **Main Workspace** | `W = vw - sidebarW`, `H = vh - 60`, `contentW = mainW - 40` | `1210 × 760 px` (`contentW = 1170 px`) |
-| **Lịch tuần (`/`) — Trục giờ `04:30–22:30`** | `timeAxisW = 64`, `hourH = clamp(48, round((vh - 220) / 10), 64)`, tổng cao `18 * hourH` | `64 × 1080 px` (`hourH = 60px`) |
-| **Lịch tuần (`/`) — Cột ngày `T2 → CN`** | `dayColW = max(142, floor((contentW - 64 - 48) / 7))` | `151 × 1080 px` / cột |
-| **Lịch tuần (`/`) — Khối ca học** | `W = dayColW - 8`, `top = round((startMin - 270) * hourH / 60)`, `H = max(44, round(durationMin * hourH / 60))` | Ca `04:30–06:00` (90p): `143 × 90 px`<br>Ca `19:00–22:30` (210p): `143 × 210 px` |
+| **Lịch tuần (`/`) — Trục giờ `04:30–21:30`** | `timeAxisW = 64`, `hourH = clamp(48, round((vh - 220) / 10), 64)`, tổng cao `17 * hourH` | `64 × 1020 px` (`hourH = 60px`) |
+| **Lịch tuần (`/`) — Cột ngày `T2 → CN`** | `dayColW = max(142, floor((contentW - 64 - 48) / 7))` | `151 × 1020 px` / cột |
+| **Lịch tuần (`/`) — Khối ca học** | `W = dayColW - 8`, `top = round((startMin - 270) * hourH / 60)`, `H = max(44, round(durationMin * hourH / 60))` | Ca `04:30–06:00` (90p): `143 × 90 px`<br>Ca `19:00–21:30` (150p): `143 × 150 px` |
 | **Học ngay (`/study-now`) — Split Pane** | Trái: `W = floor((contentW - 20) * 0.46)`, Phải: `W = contentW - leftW - 20`, Đồng hồ: `H = clamp(76, round(vh * 0.10), 96)` | Trái `529 px`, Phải `621 px`, Đồng hồ `82 px` |
 | **Kho Chuyên đề (`/topics`) — Thẻ Topic** | `cols = contentW >= 1120 ? 3 : 2`, `topicCardW = floor((contentW - (cols - 1) * 16) / cols)` | `379 px` / thẻ (3 cột) |
 | **Kho Chuyên đề (`/topics`) — Ô `[1..N]`** | `cellsPerRow = topicCardW >= 420 ? 10 : 8`, `cellSize = floor((topicCardW - 34 - (cellsPerRow - 1) * 6) / cellsPerRow)` | `38 × 38 px` (ô vuông chính xác) |
@@ -97,7 +97,7 @@ flowchart TD
 2. `src/lib/layout-metrics.ts` — Hàm thuần `computeLayoutMetrics(vw, vh, preferredMode)` tính kích thước pixel cho mọi object ở cả 2 chế độ.
 3. `src/contexts/ViewportLayoutContext.tsx` — Context đo kích thước trình duyệt real-time (`visualViewport` / `innerWidth` & `innerHeight`), quản lý chế độ (`auto | pc | mobile`) và bật/tắt `Pixel Inspector`.
 4. `src/components/layout/PixelOverlayBadge.tsx` — Nhãn hiển thị kích thước thực `W × H px` và HUD tổng quan khi bật `📐 px`.
-5. `src/components/schedule/DesktopTimetableGrid.tsx` — Bảng thời khóa biểu 7 cột (`T2 → CN`) kèm trục giờ `04:30 – 22:30` tính tọa độ và chiều cao từng ca theo pixel dành riêng cho chế độ PC.
+5. `src/components/schedule/DesktopTimetableGrid.tsx` — Bảng thời khóa biểu 7 cột (`T2 → CN`) kèm trục giờ `04:30 – 21:30` tính tọa độ và chiều cao từng ca theo pixel dành riêng cho chế độ PC.
 
 ### Cập nhật
 1. `src/app/layout.tsx` — Bọc toàn ứng dụng trong `ViewportLayoutProvider`.

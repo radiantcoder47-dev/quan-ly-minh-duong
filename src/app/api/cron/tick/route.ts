@@ -165,8 +165,8 @@ async function runCronTick() {
       }
     }
 
-    // 3. Tự động đánh dấu missed nếu quá end_time + 30 phút (hoặc đến 22:35) mà chưa nghiệm thu
-    const isDailySummaryTime = vnNow.totalMinutes >= 22 * 60 + 35;
+    // 3. Tự động đánh dấu missed nếu quá end_time + 30 phút (hoặc đến 21:35) mà chưa nghiệm thu
+    const isDailySummaryTime = vnNow.totalMinutes >= 21 * 60 + 35;
     const isPastGrace =
       vnNow.totalMinutes >= endMin + 30 ||
       (isDailySummaryTime && vnNow.totalMinutes >= endMin);
@@ -197,8 +197,8 @@ async function runCronTick() {
     }
   }
 
-  // 4. Luồng 4 — Báo cáo tổng kết cuối ngày lúc 22:35 (Asia/Ho_Chi_Minh)
-  if (vnNow.totalMinutes >= 22 * 60 + 35) {
+  // 4. Luồng 4 — Báo cáo tổng kết cuối ngày lúc 21:35 (Asia/Ho_Chi_Minh)
+  if (vnNow.totalMinutes >= 21 * 60 + 35) {
     const dailyKey = `daily:${vnNow.dateStr}`;
     if (await claimDispatch(dailyKey, "daily_summary")) {
       const { startIso, endIso } = getVNDayRangeUTC(vnNow.dateStr);

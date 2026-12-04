@@ -15,14 +15,14 @@ Hệ thống kết hợp **Web App (Next.js + Telegram Mini App)** và **Telegra
 > **Học sinh tự chủ lập kế hoạch – Gia đình giám sát minh bạch qua thông báo tự động.**
 
 ### Các tính năng nổi bật
-- **2 chế độ giao diện tách biệt (PC & Điện thoại/Telegram):** Trên PC có thanh menu trái bật/tắt kiểu YouTube + bảng lịch 7 cột theo trục giờ `04:30 – 22:30` kèm vạch chỉ giờ hiện tại; trên điện thoại tối ưu thao tác một chạm.
+- **2 chế độ giao diện tách biệt (PC & Điện thoại/Telegram):** Trên PC có thanh menu trái bật/tắt kiểu YouTube + bảng lịch 7 cột theo trục giờ `04:30 – 21:30` kèm vạch chỉ giờ hiện tại; trên điện thoại tối ưu thao tác một chạm.
 - **Chế độ Gia đình (Mặc định - Chỉ xem):** Bố mẹ mở App trực tiếp trong Telegram xem Thời khóa biểu tuần, Kho chuyên đề `[1..N]` và **Nhật ký** mà không cần đăng nhập và không lo bấm nhầm.
 - **Chế độ Học sinh (Mở khóa bằng `STUDENT_PIN`):** Học sinh tự lên lịch, sao chép lịch tuần trước, dời bài nợ (`Auto-Rollover`), bắt đầu vào bàn và nghiệm thu cuối ca. Tạo lịch mới không ghi log; mọi chỉnh sửa lịch trong tuần đều lưu vào **Nhật ký chỉnh sửa** kèm lý do.
 - **Telegram Bot chỉ dùng để thông báo minh bạch về nhóm gia đình (UTC+7):**
   1. Thông báo **Nhật ký chỉnh sửa** ngay khi học sinh sửa/xóa/dời ca trong tuần (kèm lý do).
   2. Thông báo **Nhắc vào bàn học** trước `5 phút` (kèm link mở thẳng Web App).
   3. Thông báo **Nhắc nghiệm thu cuối ca** & **Nhật ký học tập** ngay khi học sinh bấm vào bàn hoặc báo cáo kết quả.
-  4. Tổng kết cuối ngày lúc **`22:35`** kèm tỷ lệ hoàn thành và lý do giải trình.
+  4. Tổng kết cuối ngày lúc **`21:35`** kèm tỷ lệ hoàn thành và lý do giải trình.
 
 ---
 
