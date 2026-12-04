@@ -4,6 +4,7 @@ import Script from "next/script";
 import { AppShell } from "@/components/layout/AppShell";
 import { TelegramProvider } from "@/components/layout/TelegramProvider";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 import { ViewportLayoutProvider } from "@/contexts/ViewportLayoutContext";
 import "./globals.css";
 
@@ -41,9 +42,11 @@ export default function RootLayout({
         />
         <TelegramProvider>
           <ViewportLayoutProvider>
-            <AuthProvider>
-              <AppShell>{children}</AppShell>
-            </AuthProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <AppShell>{children}</AppShell>
+              </AuthProvider>
+            </ToastProvider>
           </ViewportLayoutProvider>
         </TelegramProvider>
       </body>

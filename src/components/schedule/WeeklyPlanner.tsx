@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { DAY_LABELS, DAY_SHORT_LABELS } from "@/lib/constants";
 import {
@@ -38,6 +39,7 @@ import { cn } from "@/lib/utils";
 
 export function WeeklyPlanner() {
   const { isStudent, authHeaders } = useAuth();
+  const { toast } = useToast();
   const { metrics } = useViewportLayout();
   const vnNow = getVNNow();
 
@@ -132,9 +134,10 @@ export function WeeklyPlanner() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Không thể xóa ca học");
       setPendingDelete(null);
+      toast.success("Đã xóa ca học và gửi thông báo về nhóm Telegram.");
       await loadData(weekStartDate);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Lỗi xóa ca học");
+      toast.error(err instanceof Error ? err.message : "Lỗi xóa ca học");
     } finally {
       setActionLoading(false);
     }
@@ -161,12 +164,14 @@ export function WeeklyPlanner() {
       setCloneModalOpen(false);
       await loadData(weekStartDate);
       if (data.needNewTopicCount > 0) {
-        alert(
-          `Đã sao chép ${data.clonedCount} ca học. Lưu ý: Có ${data.needNewTopicCount} ca có chuyên đề cũ đã hoàn thành, em hãy bấm vào sửa để chọn chuyên đề mới nhé.`
+        toast.info(
+          `Đã sao chép ${data.clonedCount} ca. Lưu ý: Có ${data.needNewTopicCount} ca có chuyên đề cũ đã hoàn thành, em hãy chọn chuyên đề mới nhé.`
         );
+      } else {
+        toast.success(`Đã sao chép ${data.clonedCount} ca học sang tuần mới.`);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Lỗi sao chép tuần");
+      toast.error(err instanceof Error ? err.message : "Lỗi sao chép tuần");
     } finally {
       setActionLoading(false);
     }
@@ -546,6 +551,7 @@ export function WeeklyPlanner() {
         weekStartDate={weekStartDate}
         defaultDayOfWeek={selectedDay}
         initialSlot={editingSlot}
+        existingSlots={slots}
         topics={topics}
         onSaved={() => loadData(weekStartDate)}
         authHeaders={authHeaders}

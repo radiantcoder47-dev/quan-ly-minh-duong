@@ -15,13 +15,14 @@ Hệ thống kết hợp **Web App (Next.js + Telegram Mini App)** và **Telegra
 > **Học sinh tự chủ lập kế hoạch – Gia đình giám sát minh bạch qua thông báo tự động.**
 
 ### Các tính năng nổi bật
-- **Chế độ Gia đình (Mặc định - Chỉ xem):** Bố mẹ mở App trực tiếp trong Telegram xem Thời khóa biểu tuần, Kho chuyên đề `[1..N]`, Nhật ký học tập và Lịch sử chỉnh sửa mà không cần đăng nhập và không lo bấm nhầm làm hỏng lịch của con.
-- **Chế độ Học sinh (Mở khóa bằng `STUDENT_PIN`):** Học sinh tự lên lịch, quản lý chuyên đề, sao chép lịch tuần trước, dời bài nợ (`Auto-Rollover`), và **bắt buộc nhập lý do** mỗi khi thay đổi kế hoạch.
-- **4 Luồng thông báo tự động về nhóm Telegram gia đình (UTC+7):**
-  1. Báo động ngay lập tức khi học sinh thêm/sửa/xóa lịch (kèm lý do).
-  2. Nhắc vào bàn học trước `5 phút` (có nút 1 chạm **`▶️ Đã vào bàn học`**).
-  3. Nhắc nghiệm thu cuối ca (có nút **`✅ Xong 100% mục tiêu`** hoặc mở form báo cáo chi tiết).
-  4. Tổng kết cuối ngày lúc **`22:35`** kèm tỷ lệ hoàn thành, lý do giải trình và nút **`👏 Khen ngợi`** / **`👀 Đã xem`** cho bố mẹ.
+- **2 chế độ giao diện tách biệt (PC & Điện thoại/Telegram):** Trên PC có thanh menu trái bật/tắt kiểu YouTube + bảng lịch 7 cột theo trục giờ `04:30 – 22:30` kèm vạch chỉ giờ hiện tại; trên điện thoại tối ưu thao tác một chạm.
+- **Chế độ Gia đình (Mặc định - Chỉ xem):** Bố mẹ mở App trực tiếp trong Telegram xem Thời khóa biểu tuần, Kho chuyên đề `[1..N]` và **Nhật ký** mà không cần đăng nhập và không lo bấm nhầm.
+- **Chế độ Học sinh (Mở khóa bằng `STUDENT_PIN`):** Học sinh tự lên lịch, sao chép lịch tuần trước, dời bài nợ (`Auto-Rollover`), bắt đầu vào bàn và nghiệm thu cuối ca. Tạo lịch mới không ghi log; mọi chỉnh sửa lịch trong tuần đều lưu vào **Nhật ký chỉnh sửa** kèm lý do.
+- **Telegram Bot chỉ dùng để thông báo minh bạch về nhóm gia đình (UTC+7):**
+  1. Thông báo **Nhật ký chỉnh sửa** ngay khi học sinh sửa/xóa/dời ca trong tuần (kèm lý do).
+  2. Thông báo **Nhắc vào bàn học** trước `5 phút` (kèm link mở thẳng Web App).
+  3. Thông báo **Nhắc nghiệm thu cuối ca** & **Nhật ký học tập** ngay khi học sinh bấm vào bàn hoặc báo cáo kết quả.
+  4. Tổng kết cuối ngày lúc **`22:35`** kèm tỷ lệ hoàn thành và lý do giải trình.
 
 ---
 

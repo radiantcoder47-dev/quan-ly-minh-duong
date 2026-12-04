@@ -7,6 +7,7 @@ import { TopicCard } from "@/components/topics/TopicCard";
 import { TopicFormModal } from "@/components/topics/TopicFormModal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { TOPIC_SUBJECT_OPTIONS } from "@/lib/constants";
 import { getVNNow } from "@/lib/time";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 export default function TopicsPage() {
   const { isStudent, authHeaders } = useAuth();
+  const { toast } = useToast();
   const { metrics } = useViewportLayout();
   const [topics, setTopics] = useState<TopicWithSchedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -114,9 +116,10 @@ export default function TopicsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Xóa chuyên đề thất bại");
       setPendingDelete(null);
+      toast.success("Đã xóa chuyên đề và cập nhật Nhật ký.");
       await loadTopics();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Lỗi xóa chuyên đề");
+      toast.error(err instanceof Error ? err.message : "Lỗi xóa chuyên đề");
     } finally {
       setActionLoading(false);
     }
@@ -148,9 +151,10 @@ export default function TopicsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Cập nhật bài tập thất bại");
       setPendingToggle(null);
+      toast.success("Đã cập nhật tiến độ bài tập.");
       await loadTopics();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Lỗi cập nhật");
+      toast.error(err instanceof Error ? err.message : "Lỗi cập nhật");
     } finally {
       setActionLoading(false);
     }

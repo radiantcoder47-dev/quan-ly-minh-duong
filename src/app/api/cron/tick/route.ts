@@ -228,7 +228,6 @@ async function runCronTick() {
           .from("notification_dispatches")
           .update({
             telegram_message_id: res.result.message_id,
-            metadata: { reactions: { praise: [], seen: [] } },
           })
           .eq("dispatch_key", dailyKey);
         sentDailySummary = true;

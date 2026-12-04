@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
-import { SESSION_STATUS_LABELS, getSubjectStyle } from "@/lib/constants";
+import { SESSION_STATUS_LABELS, TOPIC_SUBJECT_OPTIONS, getSubjectStyle } from "@/lib/constants";
 import {
   calculateDelayMinutes,
   formatVNDateTimeFromISO,
@@ -53,6 +53,8 @@ export default function AuditPage() {
   const [audits, setAudits] = useState<ScheduleAuditLog[]>([]);
   const [sessions, setSessions] = useState<SessionLogWithSlot[]>([]);
   const [loading, setLoading] = useState(true);
+  const [subjectFilter, setSubjectFilter] = useState<string>("ALL");
+  const [onlyIssueSessions, setOnlyIssueSessions] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -98,19 +100,40 @@ export default function AuditPage() {
     };
   }, [sessions]);
 
+  const filteredAudits = useMemo(() => {
+    if (subjectFilter === "ALL") return audits;
+    return audits.filter((a) => a.subject === subjectFilter);
+  }, [audits, subjectFilter]);
+
+  const filteredSessions = useMemo(() => {
+    return sessions.filter((s) => {
+      if (subjectFilter !== "ALL" && s.slot?.subject !== subjectFilter) {
+        return false;
+      }
+      if (
+        onlyIssueSessions &&
+        s.status !== "incomplete" &&
+        s.status !== "missed"
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [sessions, subjectFilter, onlyIssueSessions]);
+
   const isPc = metrics.activeMode === "pc";
 
   const auditListNode = loading ? (
     <div className="h-40 animate-pulse rounded-2xl bg-white" />
-  ) : audits.length === 0 ? (
+  ) : filteredAudits.length === 0 ? (
     <Card>
       <CardContent className="py-10 text-center text-xs text-slate-500">
-        Chưa có lịch sử chỉnh sửa kế hoạch nào.
+        Chưa có nhật ký chỉnh sửa lịch phù hợp bộ lọc.
       </CardContent>
     </Card>
   ) : (
     <div className="space-y-2.5">
-      {audits.map((item) => {
+      {filteredAudits.map((item) => {
         const badge = ACTION_BADGES[item.action_type] ?? {
           label: item.action_type,
           className: "border-slate-200 bg-slate-100 text-slate-700",
@@ -154,15 +177,15 @@ export default function AuditPage() {
 
   const sessionListNode = loading ? (
     <div className="h-40 animate-pulse rounded-2xl bg-white" />
-  ) : sessions.length === 0 ? (
+  ) : filteredSessions.length === 0 ? (
     <Card>
       <CardContent className="py-10 text-center text-xs text-slate-500">
-        Chưa có nhật ký học tập nào được ghi nhận.
+        Chưa có nhật ký học tập phù hợp bộ lọc.
       </CardContent>
     </Card>
   ) : (
     <div className="space-y-2.5">
-      {sessions.map((log) => {
+      {filteredSessions.map((log) => {
         const statusInfo = SESSION_STATUS_LABELS[log.status] ?? {
           label: log.status,
           className: "border-slate-200 bg-slate-100 text-slate-700",
@@ -280,6 +303,40 @@ export default function AuditPage() {
         </Button>
       </div>
 
+      {/* Bộ lọc nhanh theo môn & trạng thái */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {["ALL", ...TOPIC_SUBJECT_OPTIONS].map((sub) => (
+            <button
+              key={sub}
+              type="button"
+              onClick={() => setSubjectFilter(sub)}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer",
+                subjectFilter === sub
+                  ? "border-blue-600 bg-blue-600 text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              )}
+            >
+              {sub === "ALL" ? "Tất cả môn" : sub}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOnlyIssueSessions((prev) => !prev)}
+          className={cn(
+            "shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer",
+            onlyIssueSessions
+              ? "border-amber-600 bg-amber-600 text-white"
+              : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+          )}
+        >
+          {onlyIssueSessions ? "✓ " : ""}Chỉ ca chưa đủ / bỏ lỡ
+        </button>
+      </div>
+
       {/* 3 thẻ KPI tính chính xác theo px */}
       <div
         style={{ gap: isPc ? "16px" : "8px" }}
@@ -346,7 +403,7 @@ export default function AuditPage() {
               <div>
                 <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
                   <ShieldCheck className="h-4 w-4 text-blue-600" />
-                  Nhật ký chỉnh sửa ({audits.length})
+                  Nhật ký chỉnh sửa ({filteredAudits.length})
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   Chỉ lưu khi chỉnh sửa lịch trong tuần (không lưu lúc tạo mới)
@@ -372,7 +429,7 @@ export default function AuditPage() {
               <div>
                 <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
                   <History className="h-4 w-4 text-emerald-600" />
-                  Nhật ký học tập ({sessions.length})
+                  Nhật ký học tập ({filteredSessions.length})
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   Báo cáo vào bàn học & nghiệm thu các ca tự học
@@ -396,11 +453,11 @@ export default function AuditPage() {
           <TabsList>
             <TabsTrigger value="audit">
               <ShieldCheck className="mr-1.5 h-4 w-4" />
-              Nhật ký chỉnh sửa ({audits.length})
+              Nhật ký chỉnh sửa ({filteredAudits.length})
             </TabsTrigger>
             <TabsTrigger value="sessions">
               <History className="mr-1.5 h-4 w-4" />
-              Nhật ký học tập ({sessions.length})
+              Nhật ký học tập ({filteredSessions.length})
             </TabsTrigger>
           </TabsList>
 

@@ -199,41 +199,41 @@ Sau khi đã điền đủ biến môi trường trên Vercel và **Redeploy** t
    - Bấm vào từng ca tự học để gắn chuyên đề và **tick chọn đúng số thứ tự bài** dự kiến làm (VD: tick bài `#5`, `#6`).
 
 ### 3. Quy trình Điều chỉnh Lịch Đột xuất
-- Khi cần thêm, sửa giờ, giảm số bài hoặc xóa 1 ca học, em bắt buộc phải nhập **Lý do chỉnh sửa** (tối thiểu 10 ký tự, có sẵn các thẻ gợi ý nhanh như *Đổi lịch học thêm*, *Điều chỉnh khối lượng cho vừa sức*...).
-- Ngay khi em bấm Lưu, Bot sẽ gửi thông báo minh bạch vào nhóm Telegram gia đình để bố mẹ nắm được lý do mà không hiểu lầm em tự ý bỏ học.
+- Khi cần **tạo mới** chuyên đề, thêm ca mới hoặc sao chép tuần mới, em thực hiện bình thường (không ghi vào Nhật ký chỉnh sửa).
+- Khi cần **sửa giờ, đổi mục tiêu hoặc xóa ca** đã lên trong tuần, em bắt buộc phải nhập **Lý do chỉnh sửa** (tối thiểu 10 ký tự, có sẵn thẻ gợi ý nhanh). Ngay khi Lưu, Bot sẽ gửi thông báo **Nhật ký chỉnh sửa** vào nhóm Telegram gia đình.
 
 ### 4. Quy trình Học & Nghiệm thu Mỗi ngày (Ca 04:30 sáng & Ca tối)
-1. **Trước giờ học 5 phút:** Bot nhắn tin nhắc vào nhóm gia đình kèm nút **`▶️ Đã vào bàn học`**.
-   - Khi ngồi vào bàn, em bấm ngay nút **`▶️ Đã vào bàn học`** trên Telegram (hoặc vào tab **`Học ngay`** trên App bấm nút bắt đầu) để ghi nhận giờ vào bàn đúng giờ.
-2. **Hết giờ ca học:** Bot nhắn tin nhắc nghiệm thu:
-   - Nếu em đã làm đủ 100% bài mục tiêu: bấm luôn nút **`✅ Xong 100% mục tiêu`** ngay trên Telegram — hệ thống tự động tô xanh các bài trong Kho chuyên đề!
-   - Nếu mới làm được một phần hoặc có bài kẹt: bấm **`📝 Báo cáo chi tiết / Chưa xong`** để mở trang `/study-now` ngay trong Telegram → tick những bài đã xong → chọn nhóm lý do (VD: *Bài khó / kẹt thuật toán*) và ghi chú ngắn.
-   - Ngay sau đó, hệ thống sẽ hiện gợi ý **Auto-Rollover**: bấm 1 chạm để đẩy các bài còn thiếu sang ca tự học gần nhất cùng môn trong tuần!
+1. **Trước giờ học 5 phút:** Bot nhắn tin nhắc vào nhóm gia đình kèm nút **`📱 Mở App để bắt đầu học`**.
+   - Em bấm mở App → vào tab **`Học ngay`** → bấm **`▶️ Bắt đầu ngồi vào bàn`**. Hệ thống ghi nhận giờ vào bàn và tự động gửi thông báo **Nhật ký học tập** về nhóm gia đình.
+2. **Hết giờ ca học:** Bot nhắn tin nhắc nghiệm thu kèm nút **`📝 Mở App để nghiệm thu ca học`**:
+   - Em mở App → tick trực tiếp các bài đã xong (hoặc nhập số bài) → nếu chưa đạt mục tiêu, chọn nhóm lý do và ghi chú ngắn → bấm Xác nhận.
+   - Kết quả nghiệm thu tự động tô xanh các bài trong Kho chuyên đề, gửi báo cáo **Nhật ký học tập** vào nhóm Telegram, và gợi ý **Auto-Rollover** để đẩy bài còn thiếu sang ca gần nhất cùng môn trong tuần.
 
 ---
 
 ## PHẦN 4: HƯỚNG DẪN SỬ DỤNG DÀNH CHO PHỤ HUYNH & GIA ĐÌNH
 
-### 1. Cài đặt trên điện thoại Bố Mẹ
-- Cài ứng dụng **Telegram** trên điện thoại Bố Mẹ, tham gia vào nhóm gia đình ở Phần 2.
-- Bấm giữ vào tên nhóm gia đình → chọn **Pin (Ghim)** lên đầu danh sách chat để luôn thấy các thông báo học tập của con.
+### 1. Cài đặt trên điện thoại Bố Mẹ & Bật Thông báo Nổi khi Khóa màn hình
+- Cài ứng dụng **Telegram** trên điện thoại Bố Mẹ, tham gia vào nhóm gia đình ở Phần 2 và **Pin (Ghim)** nhóm lên đầu danh sách chat.
+- **Cách đảm bảo tin nhắn hiện thông báo nổi kể cả khi không mở Telegram / đang khóa màn hình:**
+  - Trong Telegram: vào nhóm gia đình → kiểm tra biểu tượng chuông ở chế độ **Unmute (Bật thông báo)** (không để Mute/Tắt tiếng).
+  - Trên **iPhone (iOS):** Vào *Cài đặt (Settings) → Thông báo (Notifications) → Telegram* → Bật **Cho phép thông báo**, tích đủ cả **Màn hình khóa (Lock Screen)**, **Trung tâm thông báo** và **Biểu ngữ (Banners)** + bật **Âm thanh**.
+  - Trên **Android (Samsung, Xiaomi, Oppo...):** Vào *Cài đặt → Ứng dụng → Telegram → Thông báo* → Bật thông báo nổi trên màn hình khóa; đồng thời vào mục **Pin (Battery)** chọn **Không hạn chế (Unrestricted)** để hệ thống không ngủ đông Telegram khi tắt màn hình.
 
 ### 2. Mở App xem Toàn cảnh (Chế độ Chỉ xem — Hoàn toàn an toàn)
-- Bố mẹ chỉ cần bấm vào nút **`📱 Mở App`** dưới các tin nhắn của Bot (hoặc mở chat riêng với Bot và bấm **`📅 Mở App Học Tập`**).
-- App mặc định ở chế độ **👁️ Gia đình (Chỉ xem)**: toàn bộ nút Thêm / Sửa / Xóa đều bị khóa. Bố mẹ có thể bấm xem thoải mái các tab:
-  - **Lịch tuần:** Xem hôm nay con học ca nào, môn gì, giờ nào là học chính khóa, giờ nào là tự học.
-  - **Chuyên đề:** Xem từng chuyên đề Tin học con đã giải được bao nhiêu phần trăm (`4/8`, `15/30`...) và tiến độ qua các ngày.
-  - **Minh bạch:** Xem toàn bộ lịch sử con đã sửa kế hoạch những lần nào, lý do là gì, và thống kê tỷ lệ vào bàn đúng giờ ca sáng `04:30`.
+- Bố mẹ chỉ cần bấm vào nút **`📱 Mở App`** dưới các tin nhắn của Bot (hoặc mở chat riêng với Bot và bấm **`📅 Mở App Học Tập`**). Trên PC có thể bấm nút **`☰`** ở góc trái trên cùng để ẩn thanh menu trái, xem trọn vẹn bảng lịch 7 ngày.
+- App mặc định ở chế độ **👁️ Gia đình (Chỉ xem)**: toàn bộ nút Thêm / Sửa / Xóa đều bị khóa. Bố mẹ xem thoải mái 4 mục:
+  - **Lịch tuần:** Xem toàn cảnh thời khóa biểu tuần, các ca chính khóa và các ca tự học.
+  - **Học ngay:** Xem ca học đang diễn ra và đồng hồ đếm ngược.
+  - **Chuyên đề:** Xem từng chuyên đề con đã giải được bao nhiêu phần trăm (`4/8`, `15/30`...) qua lưới ô màu.
+  - **Nhật ký:** Gồm 2 phần rõ ràng: **Nhật ký chỉnh sửa** (các lần sửa lịch trong tuần kèm lý do) và **Nhật ký học tập** (báo cáo vào bàn + nghiệm thu từng ca, có bộ lọc theo môn và ca chưa đủ/bỏ lỡ).
 
-### 3. Ý nghĩa 4 loại tin nhắn tự động từ Bot & Cách tương tác
-1. **✏️ Cập nhật kế hoạch học tập:** Gửi ngay khi con thay đổi TKB, kèm rõ thay đổi từ cũ sang mới và **lý do của con**.
-2. **⏰ Nhắc vào bàn học (trước 5 phút):** Khi con bấm nút vào bàn, tin nhắn sẽ tự cập nhật dòng `✅ Đã vào bàn học lúc HH:mm (Đúng giờ / Trễ X phút)`.
-3. **🏁 Hết giờ ca học:** Nhắc con báo cáo kết quả cuối ca.
-4. **📊 Báo cáo tổng kết cuối ngày lúc 22:35:**
-   - Tổng hợp tỷ lệ hoàn thành các ca tự học trong ngày, giờ vào bàn từng ca, các ca chưa xong kèm lý do giải trình và số lần sửa lịch trong ngày.
-   - Ngay dưới bản tin `22:35` có 2 nút dành riêng cho gia đình:
-     - **`👏 Khen ngợi`**: Bấm để gửi lời khen khi con hoàn thành tốt hoặc dậy học `04:30` đúng giờ.
-     - **`👀 Đã xem`**: Bấm để con biết bố mẹ/anh chị đã theo dõi và đồng hành cùng con cuối ngày.
+### 3. Ý nghĩa các loại tin nhắn tự động từ Bot
+*(Lưu ý: Bot chỉ đóng vai trò gửi thông báo minh bạch và cung cấp nút mở App; mọi thao tác bấm vào bàn/nghiệm thu đều thực hiện trực tiếp bên trong Web App để đảm bảo chính xác).*
+1. **✏️ Nhật ký chỉnh sửa lịch trong tuần:** Gửi ngay khi con sửa/xóa/dời ca trong tuần, kèm rõ thay đổi và **lý do của con**.
+2. **⏰ Nhắc vào bàn học (trước 5 phút) & 🏁 Nhắc nghiệm thu cuối ca:** Nhắc con đúng giờ học.
+3. **📘 / 📝 Nhật ký học tập:** Báo ngay về nhóm mỗi khi con bấm *"Bắt đầu ngồi vào bàn"* (đúng giờ hay trễ bao nhiêu phút) và khi con gửi *"Báo cáo nghiệm thu"* cuối ca.
+4. **📊 Báo cáo tổng kết cuối ngày lúc 22:35:** Tổng hợp tỷ lệ hoàn thành trong ngày, giờ vào bàn từng ca, các ca chưa xong/bỏ lỡ kèm lý do giải trình và số lần chỉnh sửa lịch trong ngày.
 
 ---
 
@@ -241,9 +241,9 @@ Sau khi đã điền đủ biến môi trường trên Vercel và **Redeploy** t
 
 | Sự cố gặp phải | Nguyên nhân phổ biến | Cách khắc phục nhanh |
 | :--- | :--- | :--- |
-| **Bot không gửi tin nhắn nhắc lịch vào nhóm** | 1. Chưa cấu hình `cron-job.org` hoặc sai `CRON_SECRET`.<br>2. Bot chưa được cấp quyền **Admin** trong nhóm.<br>3. Sai `TELEGRAM_FAMILY_CHAT_ID` (thiếu dấu `-100`). | 1. Mở `cron-job.org` kiểm tra lịch sử chạy xem có trả về `200 OK` không, kiểm tra Header `Authorization: Bearer <CRON_SECRET>`.<br>2. Vào Cài đặt nhóm Telegram → Administrators → thêm Bot làm Admin.<br>3. Kiểm tra lại ID nhóm có đúng dạng `-100...` trên Vercel rồi Redeploy. |
-| **Bấm nút trên tin nhắn Telegram bị xoay vòng không phản hồi** | 1. Chưa chạy link `/api/telegram/setup?secret=...` sau khi đổi domain.<br>2. `NEXT_PUBLIC_APP_URL` bị gõ sai hoặc thiếu `https://`. | 1. Kiểm tra `NEXT_PUBLIC_APP_URL` trên Vercel (đúng dạng `https://ten-app.vercel.app`, không có `/` ở cuối).<br>2. Truy cập lại `https://<domain>/api/telegram/setup?secret=<CRON_SECRET>` và thấy `"ok": true`. |
-| **Bấm nút `Đã vào bàn` hoặc `Xong 100%` hiện thông báo *"Chỉ học sinh mới có thể xác nhận ca học này"*** | Bạn đã cấu hình biến `STUDENT_TELEGRAM_USER_ID`, nên phụ huynh/người khác bấm vào nút của học sinh sẽ bị chặn. | Đây là tính năng bảo vệ chống bấm nhầm. Nếu chính em học sinh bấm mà vẫn bị báo lỗi, hãy kiểm tra lại ID qua `@userinfobot` và cập nhật đúng vào `STUDENT_TELEGRAM_USER_ID` trên Vercel (hoặc xóa trống biến này nếu chưa cần khóa). |
+| **Bot không gửi tin nhắn nhắc lịch vào nhóm** | 1. Chưa cấu hình `cron-job.org` hoặc sai `CRON_SECRET`.<br>2. Bot chưa được cấp quyền **Admin** trong nhóm.<br>3. Sai `TELEGRAM_FAMILY_CHAT_ID` (thiếu dấu `-100`). | 1. Mở `cron-job.org` kiểm tra lịch sử chạy xem có trả về `200 OK` không, kiểm tra Header `Authorization: Bearer <CRON_SECRET>`.<br>2. Vào Cài đặt nhóm Telegram → Administrators → thêm Bot làm Admin.<br>3. Mở `https://<domain>/api/health` để kiểm tra trạng thái cấu hình và kết nối Supabase. |
+| **Điện thoại khóa màn hình không thấy thông báo nổi của nhóm** | Nhóm bị Mute trong Telegram, hoặc điện thoại chặn thông báo màn hình khóa / tối ưu pin Telegram. | Bật Unmute nhóm trong Telegram, bật đủ quyền thông báo *Màn hình khóa + Biểu ngữ* trong Cài đặt điện thoại (Android cần tắt hạn chế pin cho Telegram). |
+| **Bấm lệnh `/today` hoặc nút mở App không phản hồi** | 1. Chưa chạy link `/api/telegram/setup?secret=...` sau khi đổi domain.<br>2. `NEXT_PUBLIC_APP_URL` bị gõ sai hoặc thiếu `https://`. | 1. Kiểm tra `NEXT_PUBLIC_APP_URL` trên Vercel (đúng dạng `https://ten-app.vercel.app`, không có `/` ở cuối).<br>2. Truy cập lại `https://<domain>/api/telegram/setup?secret=<CRON_SECRET>` và thấy `"ok": true`. |
 | **Thông báo nhắc sai giờ (lệch 7 tiếng)** | Trên `cron-job.org` chưa chọn đúng múi giờ, hoặc URL cron chạy nhầm lịch. | Lưu ý: Logic giờ trong code đã cố định theo `Asia/Ho_Chi_Minh` (UTC+7). Hãy đảm bảo `cron-job.org` chạy đều đặn **mỗi 5 phút** (`*/5 * * * *`), không phụ thuộc múi giờ trình duyệt. |
 | **Quên mã `STUDENT_PIN` hoặc muốn đổi mã PIN mới** | Quên mật khẩu mở khóa chế độ Học sinh. | Vào **Vercel Dashboard → Project → Settings → Environment Variables** → tìm `STUDENT_PIN` → sửa thành mã mới → vào tab **Deployments → Redeploy** bản mới nhất. |
 | **Mở App trên điện thoại báo lỗi thiếu Supabase** | Quên nhập 1 trong 3 khóa Supabase hoặc quên Redeploy sau khi nhập biến môi trường. | Kiểm tra đủ `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` trên Vercel và bấm **Redeploy**. |

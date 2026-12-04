@@ -88,6 +88,7 @@ export async function sendFamilyMessage(
     text: html,
     parse_mode: "HTML",
     disable_web_page_preview: true,
+    disable_notification: false,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
 }
@@ -259,15 +260,15 @@ function formatProblemTargets(
 }
 
 /**
- * Luồng 2 — Nhắc vào bàn học (trước start_time 5 phút)
+ * Luồng 2 — Nhắc vào bàn học (trước start_time 5 phút) — Chỉ thông báo + link mở App
  */
 export function buildStartReminderPayload(params: {
   slot: ScheduleSlot;
   topic: Topic | null;
   dateStr: string;
-  compactDate: string;
+  compactDate?: string;
 }): { html: string; replyMarkup: InlineKeyboardMarkup } {
-  const { slot, topic, compactDate } = params;
+  const { slot, topic, dateStr } = params;
   const appUrl = getAppBaseUrl();
   const timeWindow = `${formatTimeHHMM(slot.start_time)} - ${formatTimeHHMM(
     slot.end_time
@@ -284,41 +285,34 @@ export function buildStartReminderPayload(params: {
     )}</b>!`,
     `• <b>Chuyên đề:</b> ${escapeHtml(topicTitle)}`,
     `• <b>Mục tiêu:</b> ${escapeHtml(targetDesc)}`,
+    `• <i>Mở App để bấm bắt đầu ngồi vào bàn học nhé.</i>`,
   ].join("\n");
 
-  const row1: InlineKeyboardButton[] = [
-    {
-      text: "▶️ Đã vào bàn học",
-      callback_data: `st:${slot.id}:${compactDate}`,
-    },
-  ];
+  const buttons: InlineKeyboardButton[] = [];
   if (topic?.problem_url) {
-    row1.push({ text: "🔗 Mở đề bài", url: topic.problem_url });
+    buttons.push({ text: "🔗 Mở đề bài", url: topic.problem_url });
   }
-
-  const row2: InlineKeyboardButton[] = [
-    {
-      text: "📱 Mở App",
-      url: `${appUrl}/study-now?slotId=${slot.id}&date=${params.dateStr}`,
-    },
-  ];
+  buttons.push({
+    text: "📱 Mở App để bắt đầu học",
+    url: `${appUrl}/study-now?slotId=${slot.id}&date=${dateStr}`,
+  });
 
   return {
     html,
-    replyMarkup: { inline_keyboard: [row1, row2] },
+    replyMarkup: { inline_keyboard: [buttons] },
   };
 }
 
 /**
- * Luồng 3 — Nhắc nghiệm thu cuối ca (đúng end_time)
+ * Luồng 3 — Nhắc nghiệm thu cuối ca (đúng end_time) — Chỉ thông báo + link mở App
  */
 export function buildEndReminderPayload(params: {
   slot: ScheduleSlot;
   topic: Topic | null;
   dateStr: string;
-  compactDate: string;
+  compactDate?: string;
 }): { html: string; replyMarkup: InlineKeyboardMarkup } {
-  const { slot, topic, dateStr, compactDate } = params;
+  const { slot, topic, dateStr } = params;
   const appUrl = getAppBaseUrl();
   const timeWindow = `${formatTimeHHMM(slot.start_time)} - ${formatTimeHHMM(
     slot.end_time
@@ -329,7 +323,7 @@ export function buildEndReminderPayload(params: {
   );
 
   const html = [
-    `🏁 Hết giờ ca <b>${escapeHtml(slot.subject)}</b> (${timeWindow}). Em hãy xác nhận kết quả nhé!`,
+    `🏁 Hết giờ ca <b>${escapeHtml(slot.subject)}</b> (${timeWindow}). Em hãy mở App để nghiệm thu kết quả nhé!`,
     ...(topic ? [`• <b>Chuyên đề:</b> ${escapeHtml(topic.title)}`] : []),
     `• <b>Mục tiêu ca:</b> ${escapeHtml(targetDesc)}`,
   ].join("\n");
@@ -340,13 +334,7 @@ export function buildEndReminderPayload(params: {
       inline_keyboard: [
         [
           {
-            text: "✅ Xong 100% mục tiêu",
-            callback_data: `ok:${slot.id}:${compactDate}`,
-          },
-        ],
-        [
-          {
-            text: "📝 Báo cáo chi tiết / Chưa xong",
+            text: "📝 Mở App để nghiệm thu ca học",
             url: `${appUrl}/study-now?slotId=${slot.id}&date=${dateStr}`,
           },
         ],
@@ -371,8 +359,8 @@ export function formatDailySummaryMessage(params: {
   auditLogs: ScheduleAuditLog[];
   reactions?: DailyReactions;
 }): { html: string; replyMarkup: InlineKeyboardMarkup } {
-  const { dateStr, studySlots, auditLogs, reactions } = params;
-  const compactDate = dateStr.replace(/-/g, "");
+  const { dateStr, studySlots, auditLogs } = params;
+  const appUrl = getAppBaseUrl();
   const dayLabel = formatVNDayLabel(dateStr);
 
   const lines: string[] = [
@@ -475,7 +463,7 @@ export function formatDailySummaryMessage(params: {
 
   lines.push("");
   lines.push(
-    `🛡️ <b>Minh bạch lịch trình:</b> ${auditLogs.length} lần chỉnh sửa kế hoạch hôm nay`
+    `🛡️ <b>Nhật ký chỉnh sửa:</b> ${auditLogs.length} lần chỉnh sửa lịch trong ngày`
   );
   for (const audit of auditLogs.slice(0, 5)) {
     lines.push(
@@ -485,48 +473,14 @@ export function formatDailySummaryMessage(params: {
     );
   }
 
-  if (reactions) {
-    const reactionLines: string[] = [];
-    if (reactions.praise.length > 0) {
-      reactionLines.push(
-        `👏 Khen ngợi: ${reactions.praise
-          .map((a) => escapeHtml(a.name))
-          .join(", ")}`
-      );
-    }
-    if (reactions.seen.length > 0) {
-      reactionLines.push(
-        `👀 Đã xem: ${reactions.seen
-          .map((a) => escapeHtml(a.name))
-          .join(", ")}`
-      );
-    }
-    if (reactionLines.length > 0) {
-      lines.push("");
-      lines.push(...reactionLines);
-    }
-  }
-
   return {
     html: lines.join("\n"),
     replyMarkup: {
       inline_keyboard: [
         [
           {
-            text: `👏 Khen ngợi${
-              reactions && reactions.praise.length > 0
-                ? ` (${reactions.praise.length})`
-                : ""
-            }`,
-            callback_data: `rx:praise:${compactDate}`,
-          },
-          {
-            text: `👀 Đã xem${
-              reactions && reactions.seen.length > 0
-                ? ` (${reactions.seen.length})`
-                : ""
-            }`,
-            callback_data: `rx:seen:${compactDate}`,
+            text: "📱 Xem Nhật Ký trên App",
+            url: `${appUrl}/audit`,
           },
         ],
       ],

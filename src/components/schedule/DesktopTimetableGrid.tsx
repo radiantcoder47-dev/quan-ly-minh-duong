@@ -1,18 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Pencil, PlayCircle, Plus, Trash2 } from "lucide-react";
+import {
+  Clock,
+  ExternalLink,
+  Pencil,
+  PlayCircle,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { PixelTag } from "@/components/layout/PixelOverlayBadge";
+import { useTelegram } from "@/components/layout/TelegramProvider";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import {
   DAY_LABELS,
   SESSION_STATUS_LABELS,
   getSubjectStyle,
 } from "@/lib/constants";
-import { computeTimetableBlockRect } from "@/lib/layout-metrics";
-import { formatVNDayMonth, getDateForWeekDay } from "@/lib/time";
+import {
+  TIMETABLE_END_MINUTE,
+  TIMETABLE_START_MINUTE,
+  computeTimetableBlockRect,
+} from "@/lib/layout-metrics";
+import { formatVNDayMonth, getDateForWeekDay, getVNNow } from "@/lib/time";
 import type { ScheduleSlotWithRelations } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +47,6 @@ interface DesktopTimetableGridProps {
 }
 
 const HOUR_TICKS = Array.from({ length: 19 }, (_, idx) => {
-  // 04:30 .. 22:30 mỗi 1 giờ
   const totalMin = 4 * 60 + 30 + idx * 60;
   const h = String(Math.floor(totalMin / 60)).padStart(2, "0");
   const m = String(totalMin % 60).padStart(2, "0");
@@ -44,7 +63,32 @@ export function DesktopTimetableGrid({
   onDelete,
 }: DesktopTimetableGridProps) {
   const { metrics, showPixelInspector } = useViewportLayout();
+  const { openExternalUrl } = useTelegram();
   const blockWidth = metrics.dayColWidth - 8;
+
+  const [detailSlot, setDetailSlot] =
+    useState<ScheduleSlotWithRelations | null>(null);
+  const [vnNowMinutes, setVnNowMinutes] = useState<number>(
+    () => getVNNow().totalMinutes
+  );
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setVnNowMinutes(getVNNow().totalMinutes);
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const showCurrentTimeLine =
+    vnNowMinutes >= TIMETABLE_START_MINUTE &&
+    vnNowMinutes <= TIMETABLE_END_MINUTE;
+  const currentTimeTopPx = Math.round(
+    ((vnNowMinutes - TIMETABLE_START_MINUTE) * metrics.hourRowHeight) / 60
+  );
+  const currentTimeHHMM = `${String(Math.floor(vnNowMinutes / 60)).padStart(
+    2,
+    "0"
+  )}:${String(vnNowMinutes % 60).padStart(2, "0")}`;
 
   return (
     <div
@@ -53,7 +97,8 @@ export function DesktopTimetableGrid({
     >
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-500">
-          Bảng thời khóa biểu theo tỷ lệ giờ thực (04:30 → 22:30)
+          Bảng thời khóa biểu theo tỷ lệ giờ thực (04:30 → 22:30) • Bấm vào ca
+          để xem chi tiết
         </span>
         <PixelTag
           label="Timetable"
@@ -173,6 +218,20 @@ export function DesktopTimetableGrid({
                   />
                 ))}
 
+                {/* Đường chỉ giờ hiện tại (UTC+7) trên cột hôm nay */}
+                {isToday && showCurrentTimeLine && (
+                  <div
+                    style={{ top: `${currentTimeTopPx}px` }}
+                    className="pointer-events-none absolute left-0 right-0 z-30 flex items-center"
+                  >
+                    <span className="-ml-1 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white" />
+                    <div className="h-[2px] flex-1 bg-rose-500" />
+                    <span className="mr-1 rounded bg-rose-500 px-1 py-0.2 font-mono text-[9px] font-bold text-white">
+                      {currentTimeHHMM}
+                    </span>
+                  </div>
+                )}
+
                 {/* Các khối ca học */}
                 {daySlots.map((slot) => {
                   const rect = computeTimetableBlockRect(
@@ -190,6 +249,15 @@ export function DesktopTimetableGrid({
                   return (
                     <div
                       key={slot.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setDetailSlot(slot)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setDetailSlot(slot);
+                        }
+                      }}
                       style={{
                         top: `${rect.topPx}px`,
                         left: "4px",
@@ -197,7 +265,7 @@ export function DesktopTimetableGrid({
                         height: `${rect.heightPx}px`,
                       }}
                       className={cn(
-                        "group absolute z-10 flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 border-l-4 p-1.5 shadow-2xs transition-shadow hover:z-20 hover:shadow-md",
+                        "group absolute z-10 flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 border-l-4 p-1.5 shadow-2xs transition-shadow hover:z-20 hover:shadow-md cursor-pointer text-left",
                         style.borderClass,
                         isStudy ? "bg-white" : "bg-slate-100/90"
                       )}
@@ -211,7 +279,10 @@ export function DesktopTimetableGrid({
                             <div className="hidden items-center gap-0.5 group-hover:flex">
                               <button
                                 type="button"
-                                onClick={() => onEdit(slot)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEdit(slot);
+                                }}
                                 className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer"
                                 aria-label="Sửa ca"
                               >
@@ -219,7 +290,10 @@ export function DesktopTimetableGrid({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => onDelete(slot)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDelete(slot);
+                                }}
                                 className="rounded p-0.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                                 aria-label="Xóa ca"
                               >
@@ -264,6 +338,7 @@ export function DesktopTimetableGrid({
                               href={`/study-now?slotId=${slot.id}&date=${
                                 slot.slot_date ?? ""
                               }`}
+                              onClick={(e) => e.stopPropagation()}
                               className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:underline"
                             >
                               <PlayCircle className="h-3 w-3" />
@@ -290,6 +365,141 @@ export function DesktopTimetableGrid({
           })}
         </div>
       </div>
+
+      {/* Popup xem nhanh chi tiết ca học */}
+      <Dialog
+        open={Boolean(detailSlot)}
+        onOpenChange={(open) => !open && setDetailSlot(null)}
+      >
+        <DialogContent>
+          {detailSlot && (
+            <>
+              <DialogHeader>
+                <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                  <Badge className={getSubjectStyle(detailSlot.subject).badgeClass}>
+                    {detailSlot.subject}
+                  </Badge>
+                  <Badge className="border-slate-200 bg-slate-100 text-slate-700">
+                    {detailSlot.slot_type === "study"
+                      ? "Ca tự học"
+                      : "Lịch cố định"}
+                  </Badge>
+                  {detailSlot.session_log && (
+                    <Badge
+                      className={
+                        SESSION_STATUS_LABELS[detailSlot.session_log.status]
+                          ?.className
+                      }
+                    >
+                      {
+                        SESSION_STATUS_LABELS[detailSlot.session_log.status]
+                          ?.label
+                      }
+                    </Badge>
+                  )}
+                </div>
+                <DialogTitle>
+                  {detailSlot.topic?.title ?? detailSlot.subject}
+                </DialogTitle>
+                <DialogDescription className="flex items-center gap-1.5 pt-0.5">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>
+                    {DAY_LABELS[detailSlot.day_of_week]} •{" "}
+                    {detailSlot.start_time} - {detailSlot.end_time}
+                  </span>
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-3 text-xs text-slate-700">
+                {detailSlot.slot_type === "study" && (
+                  <div className="rounded-xl bg-slate-50 p-3">
+                    <span className="font-semibold">Mục tiêu: </span>
+                    {detailSlot.target_indices?.length > 0 ? (
+                      <strong>
+                        {detailSlot.target_indices.length} bài (
+                        {detailSlot.target_indices
+                          .map((i) => `#${i}`)
+                          .join(", ")}
+                        )
+                      </strong>
+                    ) : (
+                      <strong>{detailSlot.target_count} bài</strong>
+                    )}
+                  </div>
+                )}
+
+                {detailSlot.notes && (
+                  <p className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 italic text-slate-600">
+                    {detailSlot.notes}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {detailSlot.slot_type === "study" && (
+                      <Button asChild size="sm">
+                        <Link
+                          href={`/study-now?slotId=${detailSlot.id}&date=${
+                            detailSlot.slot_date ?? ""
+                          }`}
+                          onClick={() => setDetailSlot(null)}
+                        >
+                          <PlayCircle className="h-4 w-4" />
+                          Vào học / Nghiệm thu
+                        </Link>
+                      </Button>
+                    )}
+                    {detailSlot.topic?.problem_url && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          openExternalUrl(detailSlot.topic!.problem_url!)
+                        }
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        Mở đề bài
+                      </Button>
+                    )}
+                  </div>
+
+                  {isStudent && (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const target = detailSlot;
+                          setDetailSlot(null);
+                          onEdit(target);
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => {
+                          const target = detailSlot;
+                          setDetailSlot(null);
+                          onDelete(target);
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xóa
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

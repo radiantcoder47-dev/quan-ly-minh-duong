@@ -13,7 +13,6 @@ import {
   Menu,
   Monitor,
   PlayCircle,
-  Ruler,
   Smartphone,
   Sparkles,
   Unlock,
@@ -40,12 +39,7 @@ const NAV_ITEMS = [
 ];
 
 function ModeSwitcher({ compact = false }: { compact?: boolean }) {
-  const {
-    modePreference,
-    setModePreference,
-    showPixelInspector,
-    setShowPixelInspector,
-  } = useViewportLayout();
+  const { modePreference, setModePreference } = useViewportLayout();
 
   const options: Array<{
     key: LayoutModePreference;
@@ -59,50 +53,33 @@ function ModeSwitcher({ compact = false }: { compact?: boolean }) {
   ];
 
   return (
-    <div className="flex items-center gap-1">
-      <div
-        role="group"
-        aria-label="Chế độ giao diện"
-        className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5"
-      >
-        {options.map((opt) => {
-          const Icon = opt.icon;
-          const active = modePreference === opt.key;
-          return (
-            <button
-              key={opt.key}
-              type="button"
-              onClick={() => setModePreference(opt.key)}
-              title={`Chế độ ${opt.label}`}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
-                active
-                  ? "bg-white text-blue-700 shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {!compact && <span>{opt.label}</span>}
-              {compact && opt.key !== "auto" && <span>{opt.shortLabel}</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setShowPixelInspector((prev) => !prev)}
-        title="Bật/tắt thước đo kích thước pixel thực từ trình duyệt"
-        className={cn(
-          "inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-bold transition-colors cursor-pointer",
-          showPixelInspector
-            ? "border-fuchsia-500 bg-fuchsia-600 text-white shadow-xs"
-            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-        )}
-      >
-        <Ruler className="h-3.5 w-3.5" />
-        {!compact && <span>px</span>}
-      </button>
+    <div
+      role="group"
+      aria-label="Chế độ giao diện"
+      className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5"
+    >
+      {options.map((opt) => {
+        const Icon = opt.icon;
+        const active = modePreference === opt.key;
+        return (
+          <button
+            key={opt.key}
+            type="button"
+            onClick={() => setModePreference(opt.key)}
+            title={`Chế độ ${opt.label}`}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
+              active
+                ? "bg-white text-blue-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {!compact && <span>{opt.label}</span>}
+            {compact && opt.key !== "auto" && <span>{opt.shortLabel}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

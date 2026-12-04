@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { AlertTriangle, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +17,7 @@ import {
   SUBJECT_OPTIONS,
   getSubjectStyle,
 } from "@/lib/constants";
+import { timeToMinutes } from "@/lib/time";
 import type { ScheduleSlotWithRelations, Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ interface SlotFormModalProps {
   weekStartDate: string;
   defaultDayOfWeek: number;
   initialSlot: ScheduleSlotWithRelations | null;
+  existingSlots?: ScheduleSlotWithRelations[];
   topics: Topic[];
   onSaved: () => Promise<void>;
   authHeaders: () => Record<string, string>;
@@ -37,6 +39,7 @@ export function SlotFormModal({
   weekStartDate,
   defaultDayOfWeek,
   initialSlot,
+  existingSlots = [],
   topics,
   onSaved,
   authHeaders,
@@ -85,6 +88,20 @@ export function SlotFormModal({
     () => topics.find((t) => t.id === topicId) ?? null,
     [topics, topicId]
   );
+
+  // Cảnh báo nếu khung giờ bị trùng với ca đã có trong cùng ngày
+  const overlappingSlots = useMemo(() => {
+    const sMin = timeToMinutes(startTime);
+    const eMin = timeToMinutes(endTime);
+    if (eMin <= sMin) return [];
+    return existingSlots.filter((other) => {
+      if (initialSlot && other.id === initialSlot.id) return false;
+      if (other.day_of_week !== dayOfWeek) return false;
+      const oStart = timeToMinutes(other.start_time);
+      const oEnd = timeToMinutes(other.end_time);
+      return sMin < oEnd && eMin > oStart;
+    });
+  }, [existingSlots, dayOfWeek, startTime, endTime, initialSlot]);
 
   // Sắp xếp chuyên đề cùng môn lên đầu
   const sortedTopics = useMemo(() => {
@@ -289,6 +306,19 @@ export function SlotFormModal({
               />
             </div>
           </div>
+
+          {overlappingSlots.length > 0 && (
+            <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <div>
+                <strong>Lưu ý trùng giờ:</strong> Khung giờ này bị đè lên{" "}
+                {overlappingSlots
+                  .map((s) => `${s.subject} (${s.start_time}-${s.end_time})`)
+                  .join(", ")}
+                .
+              </div>
+            </div>
+          )}
 
           {slotType === "study" && (
             <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/40 p-3">

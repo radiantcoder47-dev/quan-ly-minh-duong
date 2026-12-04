@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { SESSION_STATUS_LABELS, getSubjectStyle } from "@/lib/constants";
 import {
@@ -47,6 +48,7 @@ export function StudyNowView() {
   const paramDate = searchParams.get("date");
 
   const { isStudent, authHeaders } = useAuth();
+  const { toast } = useToast();
   const { openExternalUrl } = useTelegram();
   const { metrics } = useViewportLayout();
 
@@ -156,9 +158,12 @@ export function StudyNowView() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Lỗi ghi nhận giờ vào bàn");
+      toast.success("Đã ghi nhận bắt đầu ngồi vào bàn học & báo về nhóm.");
       await loadSlots();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Không thể bấm vào bàn");
+      toast.error(
+        err instanceof Error ? err.message : "Không thể bấm vào bàn"
+      );
     } finally {
       setStarting(false);
     }
