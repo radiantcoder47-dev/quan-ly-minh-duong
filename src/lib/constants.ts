@@ -1,6 +1,7 @@
 export interface SubjectStyle {
   label: string;
   defaultSlotType: "study" | "fixed";
+  defaultTrackByTopic?: boolean;
   badgeClass: string;
   borderClass: string;
   bgTintClass: string;
@@ -26,10 +27,20 @@ export const TOPIC_SUBJECT_OPTIONS: string[] = [
   "KHÁC",
 ];
 
+export const AUDIT_SUBJECT_OPTIONS: string[] = [
+  "TIN",
+  "BT IELTS",
+  "BT CÔ HẠNH",
+  "exercise",
+  "IELTS",
+  "KHÁC",
+];
+
 export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   TIN: {
     label: "Chuyên Tin",
     defaultSlotType: "study",
+    defaultTrackByTopic: true,
     badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
     borderClass: "border-l-blue-600",
     bgTintClass: "bg-blue-50/70",
@@ -37,6 +48,7 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   IELTS: {
     label: "Lớp IELTS",
     defaultSlotType: "fixed",
+    defaultTrackByTopic: false,
     badgeClass: "bg-violet-100 text-violet-800 border-violet-200",
     borderClass: "border-l-violet-500",
     bgTintClass: "bg-violet-50/50",
@@ -44,6 +56,7 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   "BT IELTS": {
     label: "Bài tập IELTS",
     defaultSlotType: "study",
+    defaultTrackByTopic: false,
     badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
     borderClass: "border-l-indigo-600",
     bgTintClass: "bg-indigo-50/70",
@@ -51,6 +64,7 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   "CÔ HẠNH": {
     label: "Học Cô Hạnh",
     defaultSlotType: "fixed",
+    defaultTrackByTopic: false,
     badgeClass: "bg-teal-100 text-teal-800 border-teal-200",
     borderClass: "border-l-teal-500",
     bgTintClass: "bg-teal-50/50",
@@ -58,6 +72,7 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   "BT CÔ HẠNH": {
     label: "Bài tập Cô Hạnh",
     defaultSlotType: "study",
+    defaultTrackByTopic: false,
     badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
     borderClass: "border-l-emerald-600",
     bgTintClass: "bg-emerald-50/70",
@@ -65,20 +80,23 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   "NDU GIFTED SCHOOL": {
     label: "Trường Chuyên",
     defaultSlotType: "fixed",
+    defaultTrackByTopic: false,
     badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
     borderClass: "border-l-slate-400",
     bgTintClass: "bg-slate-50/70",
   },
   exercise: {
     label: "Thể dục",
-    defaultSlotType: "fixed",
+    defaultSlotType: "study",
+    defaultTrackByTopic: false,
     badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
-    borderClass: "border-l-amber-400",
+    borderClass: "border-l-amber-500",
     bgTintClass: "bg-amber-50/40",
   },
   "eat + go to bath": {
     label: "Ăn uống & Sinh hoạt",
     defaultSlotType: "fixed",
+    defaultTrackByTopic: false,
     badgeClass: "bg-stone-100 text-stone-700 border-stone-200",
     borderClass: "border-l-stone-400",
     bgTintClass: "bg-stone-50/60",
@@ -86,6 +104,7 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   KHÁC: {
     label: "Môn khác",
     defaultSlotType: "study",
+    defaultTrackByTopic: false,
     badgeClass: "bg-cyan-100 text-cyan-800 border-cyan-200",
     borderClass: "border-l-cyan-600",
     bgTintClass: "bg-cyan-50/60",

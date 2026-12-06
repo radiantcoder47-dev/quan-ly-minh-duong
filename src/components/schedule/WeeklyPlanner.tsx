@@ -33,6 +33,7 @@ import {
   formatVNDayMonth,
   getDateForWeekDay,
   getVNNow,
+  isFutureWeek,
 } from "@/lib/time";
 import type { ScheduleSlotWithRelations, Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -119,7 +120,7 @@ export function WeeklyPlanner() {
     return { totalStudy: studySlots.length, completed };
   }, [slots]);
 
-  async function handleConfirmDelete(reason: string) {
+  async function handleConfirmDelete(reason?: string) {
     if (!pendingDelete) return;
     setActionLoading(true);
     try {
@@ -129,12 +130,16 @@ export function WeeklyPlanner() {
           "Content-Type": "application/json",
           ...authHeaders(),
         },
-        body: JSON.stringify({ edit_reason: reason }),
+        body: JSON.stringify(reason ? { edit_reason: reason } : {}),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Không thể xóa ca học");
       setPendingDelete(null);
-      toast.success("Đã xóa ca học và gửi thông báo về nhóm Telegram.");
+      toast.success(
+        data.notified
+          ? "Đã xóa ca học và gửi thông báo về nhóm Telegram."
+          : "Đã xóa ca học trong lịch tuần sau (không gửi thông báo nhóm)."
+      );
       await loadData(weekStartDate);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Lỗi xóa ca học");
@@ -553,12 +558,23 @@ export function WeeklyPlanner() {
         initialSlot={editingSlot}
         existingSlots={slots}
         topics={topics}
-        onSaved={() => loadData(weekStartDate)}
+        onSaved={async (meta) => {
+          await loadData(weekStartDate);
+          if (meta?.isEdit) {
+            toast.success(
+              meta.notified
+                ? "Đã lưu chỉnh sửa và gửi thông báo về nhóm Telegram."
+                : "Đã lưu thay đổi lịch tuần sau (không gửi thông báo nhóm)."
+            );
+          } else {
+            toast.success("Đã thêm ca học mới vào thời khóa biểu.");
+          }
+        }}
         authHeaders={authHeaders}
       />
 
       <ReasonModal
-        open={Boolean(pendingDelete)}
+        open={Boolean(pendingDelete && !isFutureWeek(pendingDelete.week_start_date))}
         onOpenChange={(open) => !open && setPendingDelete(null)}
         title={`Xóa ca ${pendingDelete?.subject ?? ""} (${
           pendingDelete?.start_time ?? ""
@@ -566,8 +582,44 @@ export function WeeklyPlanner() {
         confirmLabel="Xác nhận xóa"
         confirmVariant="destructive"
         loading={actionLoading}
-        onConfirm={handleConfirmDelete}
+        onConfirm={(reason) => handleConfirmDelete(reason)}
       />
+
+      <Dialog
+        open={Boolean(pendingDelete && isFutureWeek(pendingDelete.week_start_date))}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Xóa ca {pendingDelete?.subject ?? ""} (
+              {pendingDelete?.start_time ?? ""}-{pendingDelete?.end_time ?? ""})?
+            </DialogTitle>
+            <DialogDescription>
+              Ca này nằm ở lịch tuần sau nên thao tác xóa không ghi Nhật ký chỉnh
+              sửa và không gửi thông báo về nhóm Telegram.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingDelete(null)}
+              disabled={actionLoading}
+            >
+              Hủy
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => handleConfirmDelete()}
+              disabled={actionLoading}
+            >
+              {actionLoading ? "Đang xóa..." : "Xác nhận xóa"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={cloneModalOpen} onOpenChange={setCloneModalOpen}>
         <DialogContent>

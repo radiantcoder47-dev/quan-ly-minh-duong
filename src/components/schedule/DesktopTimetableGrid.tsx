@@ -23,6 +23,10 @@ import {
 } from "@/components/ui/dialog";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import {
+  formatStudyWhat,
+  isTopicTrackedSlot,
+} from "@/lib/study-helpers";
+import {
   DAY_LABELS,
   SESSION_STATUS_LABELS,
   getSubjectStyle,
@@ -241,10 +245,15 @@ export function DesktopTimetableGrid({
                   );
                   const style = getSubjectStyle(slot.subject);
                   const isStudy = slot.slot_type === "study";
+                  const topicTracked = isTopicTrackedSlot(slot);
+                  const studyWhat = formatStudyWhat(slot, slot.topic);
+                  const primaryContent = studyWhat ?? slot.notes;
+                  const secondaryNote = studyWhat && slot.notes ? slot.notes : null;
                   const statusInfo = slot.session_log
                     ? SESSION_STATUS_LABELS[slot.session_log.status]
                     : null;
-                  const isCompactHeight = rect.heightPx < 78;
+                  const isVeryCompact = rect.heightPx < 56;
+                  const showSecondaryNote = Boolean(secondaryNote) && rect.heightPx >= 76;
 
                   return (
                     <div
@@ -275,32 +284,46 @@ export function DesktopTimetableGrid({
                           <span className="truncate font-mono text-[10px] font-bold text-slate-600">
                             {slot.start_time}-{slot.end_time}
                           </span>
-                          {isStudent && (
-                            <div className="hidden items-center gap-0.5 group-hover:flex">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onEdit(slot);
-                                }}
-                                className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer"
-                                aria-label="Sửa ca"
+                          <div className="flex items-center gap-0.5">
+                            {isVeryCompact && isStudy && (
+                              <Link
+                                href={`/study-now?slotId=${slot.id}&date=${
+                                  slot.slot_date ?? ""
+                                }`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-0.5 rounded bg-blue-50 px-1 py-0.5 text-[9px] font-bold text-blue-600 hover:bg-blue-100"
                               >
-                                <Pencil className="h-3 w-3" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onDelete(slot);
-                                }}
-                                className="rounded p-0.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                                aria-label="Xóa ca"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                              </button>
-                            </div>
-                          )}
+                                <PlayCircle className="h-2.5 w-2.5" />
+                                Học
+                              </Link>
+                            )}
+                            {isStudent && (
+                              <div className="hidden items-center gap-0.5 group-hover:flex">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEdit(slot);
+                                  }}
+                                  className="rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600 cursor-pointer"
+                                  aria-label="Sửa ca"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDelete(slot);
+                                  }}
+                                  className="rounded p-0.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                                  aria-label="Xóa ca"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1">
@@ -312,7 +335,7 @@ export function DesktopTimetableGrid({
                           >
                             {slot.subject}
                           </Badge>
-                          {isStudy && statusInfo && !isCompactHeight && (
+                          {isStudy && statusInfo && !isVeryCompact && (
                             <Badge
                               className={cn(
                                 statusInfo.className,
@@ -324,14 +347,27 @@ export function DesktopTimetableGrid({
                           )}
                         </div>
 
-                        {!isCompactHeight && isStudy && slot.topic && (
-                          <p className="line-clamp-2 text-[11px] font-semibold leading-tight text-slate-800">
-                            {slot.topic.title}
+                        {isStudy && primaryContent && (
+                          <p
+                            className={cn(
+                              "truncate text-[10.5px] leading-tight",
+                              studyWhat
+                                ? "font-semibold text-slate-900"
+                                : "font-medium text-slate-700"
+                            )}
+                          >
+                            {primaryContent}
+                          </p>
+                        )}
+
+                        {showSecondaryNote && secondaryNote && (
+                          <p className="truncate text-[9.5px] italic leading-tight text-slate-500">
+                            {secondaryNote}
                           </p>
                         )}
                       </div>
 
-                      {!isCompactHeight && (
+                      {!isVeryCompact && (
                         <div className="flex items-center justify-between gap-1 pt-0.5">
                           {isStudy ? (
                             <Link
@@ -341,13 +377,19 @@ export function DesktopTimetableGrid({
                               onClick={(e) => e.stopPropagation()}
                               className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:underline"
                             >
-                              <PlayCircle className="h-3 w-3" />
-                              <span>Học / Nghiệm thu</span>
+                              <PlayCircle className="h-3 w-3 shrink-0" />
+                              <span className="truncate">
+                                {slot.session_log?.status === "completed"
+                                  ? "Xem nghiệm thu"
+                                  : "Học / Nghiệm thu"}
+                              </span>
                             </Link>
-                          ) : (
+                          ) : rect.heightPx >= 72 ? (
                             <span className="text-[10px] text-slate-400">
                               Cố định
                             </span>
+                          ) : (
+                            <span />
                           )}
 
                           {showPixelInspector && (
@@ -380,9 +422,11 @@ export function DesktopTimetableGrid({
                     {detailSlot.subject}
                   </Badge>
                   <Badge className="border-slate-200 bg-slate-100 text-slate-700">
-                    {detailSlot.slot_type === "study"
-                      ? "Ca tự học"
-                      : "Lịch cố định"}
+                    {detailSlot.slot_type === "fixed"
+                      ? "Lịch cố định (Đi học)"
+                      : isTopicTrackedSlot(detailSlot)
+                      ? "Tự học (Theo chuyên đề)"
+                      : "Tự học (Theo ghi chú)"}
                   </Badge>
                   {detailSlot.session_log && (
                     <Badge
@@ -399,7 +443,9 @@ export function DesktopTimetableGrid({
                   )}
                 </div>
                 <DialogTitle>
-                  {detailSlot.topic?.title ?? detailSlot.subject}
+                  {formatStudyWhat(detailSlot, detailSlot.topic) ??
+                    detailSlot.notes ??
+                    detailSlot.subject}
                 </DialogTitle>
                 <DialogDescription className="flex items-center gap-1.5 pt-0.5">
                   <Clock className="h-3.5 w-3.5" />
@@ -411,22 +457,28 @@ export function DesktopTimetableGrid({
               </DialogHeader>
 
               <div className="space-y-3 text-xs text-slate-700">
-                {detailSlot.slot_type === "study" && (
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <span className="font-semibold">Mục tiêu: </span>
-                    {detailSlot.target_indices?.length > 0 ? (
-                      <strong>
-                        {detailSlot.target_indices.length} bài (
-                        {detailSlot.target_indices
-                          .map((i) => `#${i}`)
-                          .join(", ")}
-                        )
-                      </strong>
-                    ) : (
-                      <strong>{detailSlot.target_count} bài</strong>
-                    )}
-                  </div>
-                )}
+                {detailSlot.slot_type === "study" &&
+                  (isTopicTrackedSlot(detailSlot) ? (
+                    <div className="rounded-xl bg-slate-50 p-3">
+                      <span className="font-semibold">Mục tiêu: </span>
+                      {detailSlot.target_indices?.length > 0 ? (
+                        <strong>
+                          {detailSlot.target_indices.length} bài (
+                          {detailSlot.target_indices
+                            .map((i) => `#${i}`)
+                            .join(", ")}
+                          )
+                        </strong>
+                      ) : (
+                        <strong>{detailSlot.target_count} bài</strong>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl bg-indigo-50/70 p-3 text-indigo-950">
+                      <span className="font-semibold">Chế độ: </span>
+                      Tự học theo ghi chú (bấm giờ & xác nhận hoàn thành cuối ca)
+                    </div>
+                  ))}
 
                 {detailSlot.notes && (
                   <p className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 italic text-slate-600">

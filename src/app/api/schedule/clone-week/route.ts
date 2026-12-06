@@ -4,6 +4,7 @@ import { requireStudentPin } from "@/lib/auth";
 import { demoCloneWeek } from "@/lib/demo-store";
 import { prepareClonedSlotPayload } from "@/lib/study-sync";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { isTopicTrackedSubject } from "@/lib/study-helpers";
 import { formatVNDayMonth, getWeekStartDate } from "@/lib/time";
 import type { ScheduleSlot, Topic } from "@/lib/types";
 
@@ -98,7 +99,10 @@ export async function POST(req: Request) {
     }
 
     const needNewTopicCount = payloads.filter(
-      (p) => p.slot_type === "study" && p.target_count === 0
+      (p) =>
+        p.slot_type === "study" &&
+        (Boolean(p.topic_id) || isTopicTrackedSubject(p.subject)) &&
+        p.target_count === 0
     ).length;
 
     // Lập/sao chép lịch tuần mới không ghi vào Nhật ký chỉnh sửa

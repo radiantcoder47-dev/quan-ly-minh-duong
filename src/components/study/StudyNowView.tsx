@@ -12,6 +12,7 @@ import {
 import { PixelTag } from "@/components/layout/PixelOverlayBadge";
 import { useTelegram } from "@/components/layout/TelegramProvider";
 import { CheckinForm } from "@/components/study/CheckinForm";
+import { MakeupBanner } from "@/components/study/MakeupBanner";
 import { RolloverBanner } from "@/components/study/RolloverBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { SESSION_STATUS_LABELS, getSubjectStyle } from "@/lib/constants";
+import { formatStudyWhat, isTopicTrackedSlot } from "@/lib/study-helpers";
 import {
   calculateDelayMinutes,
   formatVNDayLabel,
@@ -29,6 +31,7 @@ import {
   timeToMinutes,
 } from "@/lib/time";
 import type {
+  MakeupSlotSuggestion,
   RolloverSuggestion,
   ScheduleSlotWithRelations,
 } from "@/lib/types";
@@ -64,6 +67,10 @@ export function StudyNowView() {
   const [starting, setStarting] = useState(false);
   const [rolloverSuggestion, setRolloverSuggestion] =
     useState<RolloverSuggestion | null>(null);
+  const [makeupSuggestions, setMakeupSuggestions] = useState<
+    MakeupSlotSuggestion[]
+  >([]);
+  const [showMakeupPrompt, setShowMakeupPrompt] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -196,6 +203,8 @@ export function StudyNowView() {
                 onClick={() => {
                   setSelectedSlotId(s.id);
                   setRolloverSuggestion(null);
+                  setMakeupSuggestions([]);
+                  setShowMakeupPrompt(false);
                 }}
                 className={cn(
                   "shrink-0 rounded-2xl border px-3 py-2 text-left transition-all cursor-pointer",
@@ -209,11 +218,16 @@ export function StudyNowView() {
                 </div>
                 <div
                   className={cn(
-                    "text-[11px]",
+                    "max-w-[160px] truncate text-[11px]",
                     isActive ? "text-blue-100" : "text-slate-500"
                   )}
                 >
                   {s.subject}
+                  {formatStudyWhat(s, s.topic)
+                    ? ` • ${formatStudyWhat(s, s.topic)}`
+                    : s.notes
+                    ? ` • ${s.notes}`
+                    : ""}
                   {status === "completed" ? " ✓" : ""}
                 </div>
               </button>
@@ -289,43 +303,60 @@ export function StudyNowView() {
                 </div>
 
                 <CardTitle className="pt-1 text-lg text-slate-900">
-                  {activeSlot.topic?.title ?? "Tự ôn tập theo kế hoạch"}
+                  {formatStudyWhat(activeSlot, activeSlot.topic) ??
+                    activeSlot.notes ??
+                    activeSlot.subject}
                 </CardTitle>
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
-                  <div className="text-xs text-slate-700">
-                    <span className="font-semibold">Mục tiêu ca này: </span>
-                    {activeSlot.target_indices?.length > 0 ? (
-                      <strong className="text-blue-700">
-                        {activeSlot.target_indices.length} bài (
-                        {activeSlot.target_indices
-                          .map((i) => `#${i}`)
-                          .join(", ")}
-                        )
-                      </strong>
-                    ) : (
-                      <strong className="text-blue-700">
-                        {activeSlot.target_count} bài
-                      </strong>
+                {isTopicTrackedSlot(activeSlot) ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
+                    <div className="text-xs text-slate-700">
+                      <span className="font-semibold">Mục tiêu ca này: </span>
+                      {activeSlot.target_indices?.length > 0 ? (
+                        <strong className="text-blue-700">
+                          {activeSlot.target_indices.length} bài (
+                          {activeSlot.target_indices
+                            .map((i) => `#${i}`)
+                            .join(", ")}
+                          )
+                        </strong>
+                      ) : (
+                        <strong className="text-blue-700">
+                          {activeSlot.target_count} bài
+                        </strong>
+                      )}
+                    </div>
+
+                    {activeSlot.topic?.problem_url && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          openExternalUrl(activeSlot.topic!.problem_url!)
+                        }
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Mở đề bài
+                      </Button>
                     )}
                   </div>
+                ) : (
+                  <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-xs text-indigo-950">
+                    <span className="font-semibold">Nội dung tự học: </span>
+                    <span>
+                      {activeSlot.notes || "Tự học / luyện tập theo kế hoạch"}
+                    </span>
+                  </div>
+                )}
 
-                  {activeSlot.topic?.problem_url && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        openExternalUrl(activeSlot.topic!.problem_url!)
-                      }
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Mở đề bài
-                    </Button>
-                  )}
-                </div>
+                {isTopicTrackedSlot(activeSlot) && activeSlot.notes && (
+                  <p className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs italic text-slate-600">
+                    Ghi chú: {activeSlot.notes}
+                  </p>
+                )}
 
                 {countdownInfo && (
                   <div
@@ -399,8 +430,16 @@ export function StudyNowView() {
               dateStr={targetDate}
               isStudent={isStudent}
               authHeaders={authHeaders}
-              onCheckedIn={async (suggestion) => {
-                setRolloverSuggestion(suggestion);
+              onCheckedIn={async ({
+                rolloverSuggestion: nextRollover,
+                makeupSuggestions: nextMakeup,
+                status,
+              }) => {
+                setRolloverSuggestion(nextRollover);
+                setMakeupSuggestions(nextMakeup);
+                setShowMakeupPrompt(
+                  status === "incomplete" && !nextRollover
+                );
                 await loadSlots();
               }}
             />
@@ -412,6 +451,17 @@ export function StudyNowView() {
                 authHeaders={authHeaders}
                 onDone={() => {
                   setRolloverSuggestion(null);
+                  loadSlots();
+                }}
+              />
+            )}
+
+            {isStudent && showMakeupPrompt && !rolloverSuggestion && (
+              <MakeupBanner
+                sourceSlot={activeSlot}
+                suggestions={makeupSuggestions}
+                authHeaders={authHeaders}
+                onScheduled={() => {
                   loadSlots();
                 }}
               />

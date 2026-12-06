@@ -135,6 +135,25 @@ export function timeToMinutes(timeStr: string): number {
 }
 
 /**
+ * Chuyển tổng số phút từ 00:00 sang chuỗi "HH:mm".
+ */
+export function minutesToHHMM(totalMinutes: number): string {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMinutes)));
+  return `${pad2(Math.floor(clamped / 60))}:${pad2(clamped % 60)}`;
+}
+
+/**
+ * Kiểm tra tuần weekStartDate có nằm sau Chủ nhật của tuần hiện tại hay không.
+ * Lập/chỉnh sửa lịch cho tuần tương lai không ghi Nhật ký chỉnh sửa & không báo nhóm.
+ */
+export function isFutureWeek(
+  weekStartDate: string,
+  now: VNNowInfo = getVNNow()
+): boolean {
+  return getWeekStartDate(weekStartDate) > now.weekStartDate;
+}
+
+/**
  * Chuyển ISO timestamp sang HH:mm theo giờ UTC+7.
  */
 export function formatVNTimeFromISO(isoStr: string | null | undefined): string {

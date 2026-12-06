@@ -1,4 +1,10 @@
 import crypto from "crypto";
+import { validateEditReason } from "@/lib/auth";
+import {
+  findFreeMakeupSlots,
+  isTopicTrackedSlot,
+  isTopicTrackedSubject,
+} from "@/lib/study-helpers";
 import { prepareClonedSlotPayload } from "@/lib/study-sync";
 import {
   addDays,
@@ -9,9 +15,11 @@ import {
   getVNDayRangeUTC,
   getVNNow,
   getWeekStartDate,
+  isFutureWeek,
   timeToMinutes,
 } from "@/lib/time";
 import type {
+  MakeupSlotSuggestion,
   RolloverSuggestion,
   ScheduleAuditLog,
   ScheduleSlot,
@@ -173,7 +181,7 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(monMorningId, 2, "04:30", "06:00", "TIN", "study", idKhopCau, [5, 6], "Luyện bài Khớp cầu mức vừa"),
     makeSlot(crypto.randomUUID(), 2, "07:00", "11:30", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi sáng"),
     makeSlot(crypto.randomUUID(), 2, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Học đội tuyển chiều"),
-    makeSlot(crypto.randomUUID(), 2, "17:15", "18:00", "exercise", "fixed", null, [], "Chạy bộ / thể dục"),
+    makeSlot(crypto.randomUUID(), 2, "17:15", "18:00", "exercise", "study", null, [], "Chạy bộ / thể dục"),
     makeSlot(crypto.randomUUID(), 2, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối cùng gia đình & vệ sinh cá nhân"),
     makeSlot(crypto.randomUUID(), 2, "19:00", "21:30", "TIN", "study", idSegTree, [16, 17, 18], "Code Segment Tree Lazy Propagation"),
 
@@ -181,16 +189,16 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 3, "04:30", "06:00", "TIN", "study", idTplt, [1, 2], "Tarjan tìm TPLT mạnh"),
     makeSlot(crypto.randomUUID(), 3, "07:00", "11:30", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi sáng"),
     makeSlot(crypto.randomUUID(), 3, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi chiều"),
-    makeSlot(crypto.randomUUID(), 3, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
+    makeSlot(crypto.randomUUID(), 3, "17:15", "18:00", "exercise", "study", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 3, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & nghỉ ngơi"),
     makeSlot(crypto.randomUUID(), 3, "19:00", "20:30", "IELTS", "fixed", null, [], "Lớp học IELTS"),
-    makeSlot(tueIeltsId, 3, "20:30", "21:30", "BT IELTS", "study", idIelts, [5], "Làm full Test 5 Reading"),
+    makeSlot(tueIeltsId, 3, "20:30", "21:30", "BT IELTS", "study", null, [], "Làm full Test 5 Reading"),
 
     // Thứ 4
     makeSlot(crypto.randomUUID(), 4, "04:30", "06:00", "TIN", "study", idKhopCau, [7, 8], "Hoàn thành nốt chuyên đề Khớp cầu"),
     makeSlot(crypto.randomUUID(), 4, "07:00", "11:30", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi sáng"),
     makeSlot(crypto.randomUUID(), 4, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Bồi dưỡng HSG Tin"),
-    makeSlot(crypto.randomUUID(), 4, "17:15", "18:00", "exercise", "fixed", null, [], "Chạy bộ / đá bóng"),
+    makeSlot(crypto.randomUUID(), 4, "17:15", "18:00", "exercise", "study", null, [], "Chạy bộ / đá bóng"),
     makeSlot(crypto.randomUUID(), 4, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & vệ sinh cá nhân"),
     makeSlot(crypto.randomUUID(), 4, "19:00", "21:30", "TIN", "study", idSegTree, [19, 20, 21], "Bài tập Fenwick Tree 2D & Segment Tree"),
 
@@ -198,32 +206,32 @@ function createInitialDemoDb(): DemoDatabase {
     makeSlot(crypto.randomUUID(), 5, "04:30", "06:00", "TIN", "study", idDijkstra, [1, 2], "Ôn lại Dijkstra & Priority Queue"),
     makeSlot(crypto.randomUUID(), 5, "07:00", "11:30", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi sáng"),
     makeSlot(crypto.randomUUID(), 5, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi chiều"),
-    makeSlot(crypto.randomUUID(), 5, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
+    makeSlot(crypto.randomUUID(), 5, "17:15", "18:00", "exercise", "study", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 5, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & nghỉ ngơi"),
     makeSlot(crypto.randomUUID(), 5, "19:00", "20:30", "IELTS", "fixed", null, [], "Lớp học IELTS"),
-    makeSlot(crypto.randomUUID(), 5, "20:30", "21:30", "BT IELTS", "study", idIelts, [6], "Làm Test 6 & chữa từ vựng"),
+    makeSlot(crypto.randomUUID(), 5, "20:30", "21:30", "BT IELTS", "study", null, [], "Làm Test 6 & chữa từ vựng"),
 
     // Thứ 6
     makeSlot(crypto.randomUUID(), 6, "04:30", "06:00", "TIN", "study", idTplt, [3, 4], "DAG + Quy hoạch động trên DAG"),
     makeSlot(crypto.randomUUID(), 6, "07:00", "11:30", "NDU GIFTED SCHOOL", "fixed", null, [], "Học chính khóa buổi sáng"),
     makeSlot(crypto.randomUUID(), 6, "13:30", "17:00", "NDU GIFTED SCHOOL", "fixed", null, [], "Bồi dưỡng HSG Tin"),
-    makeSlot(crypto.randomUUID(), 6, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
+    makeSlot(crypto.randomUUID(), 6, "17:15", "18:00", "exercise", "study", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 6, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & vệ sinh cá nhân"),
     makeSlot(crypto.randomUUID(), 6, "19:00", "21:30", "TIN", "study", idSegTree, [22, 23, 24], "Giải bài tổng hợp Segment Tree"),
 
     // Thứ 7
     makeSlot(crypto.randomUUID(), 7, "04:30", "06:00", "TIN", "study", idDijkstra, [3, 4], "Dijkstra biến thể trạng thái"),
     makeSlot(crypto.randomUUID(), 7, "07:30", "10:30", "CÔ HẠNH", "fixed", null, [], "Học chuyên đề cùng cô Hạnh"),
-    makeSlot(crypto.randomUUID(), 7, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục cuối tuần"),
+    makeSlot(crypto.randomUUID(), 7, "17:15", "18:00", "exercise", "study", null, [], "Thể dục cuối tuần"),
     makeSlot(crypto.randomUUID(), 7, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối & nghỉ ngơi"),
-    makeSlot(crypto.randomUUID(), 7, "19:00", "21:30", "BT CÔ HẠNH", "study", idCoHanh, [3, 4], "Giải đề cô Hạnh giao về nhà"),
+    makeSlot(crypto.randomUUID(), 7, "19:00", "21:30", "BT CÔ HẠNH", "study", null, [], "Giải đề cô Hạnh giao về nhà"),
 
     // Chủ nhật
     makeSlot(crypto.randomUUID(), 8, "08:00", "11:00", "TIN", "study", idTplt, [5, 6, 7], "Ôn tập đồ thị có hướng cuối tuần"),
-    makeSlot(crypto.randomUUID(), 8, "17:15", "18:00", "exercise", "fixed", null, [], "Thể dục"),
+    makeSlot(crypto.randomUUID(), 8, "17:15", "18:00", "exercise", "study", null, [], "Thể dục"),
     makeSlot(crypto.randomUUID(), 8, "18:00", "19:00", "eat + go to bath", "fixed", null, [], "Ăn tối cùng gia đình"),
-    makeSlot(crypto.randomUUID(), 8, "19:00", "20:15", "BT IELTS", "study", idIelts, [7], "Luyện đề Reading Test 7"),
-    makeSlot(crypto.randomUUID(), 8, "20:15", "21:30", "BT CÔ HẠNH", "study", idCoHanh, [5], "Hoàn tất bài cuối của cô Hạnh"),
+    makeSlot(crypto.randomUUID(), 8, "19:00", "20:15", "BT IELTS", "study", null, [], "Luyện đề Reading Test 7"),
+    makeSlot(crypto.randomUUID(), 8, "20:15", "21:30", "BT CÔ HẠNH", "study", null, [], "Hoàn tất bài cuối của cô Hạnh"),
   ];
 
   const sessions: SessionLog[] = [
@@ -531,14 +539,23 @@ export function demoUpdateSlot(
     target_count?: number;
     target_indices?: number[];
     notes?: string | null;
-    edit_reason: string;
+    edit_reason?: string;
   }
-): (ScheduleSlot & { topic: Topic | null }) | { error: string } | null {
+):
+  | { slot: ScheduleSlot & { topic: Topic | null }; notified: boolean }
+  | { error: string }
+  | null {
   const db = getDb();
   const idx = db.slots.findIndex((s) => s.id === id);
   if (idx === -1) return null;
 
   const prev = db.slots[idx];
+  const futureWeek = isFutureWeek(prev.week_start_date);
+  const editReason = validateEditReason(input.edit_reason);
+  if (!futureWeek && !editReason) {
+    return { error: "Lý do sửa ca học phải có ít nhất 10 ký tự." };
+  }
+
   const nextStart = formatTimeHHMM(input.start_time ?? prev.start_time);
   const nextEnd = formatTimeHHMM(input.end_time ?? prev.end_time);
   if (timeToMinutes(nextEnd) <= timeToMinutes(nextStart)) {
@@ -583,42 +600,60 @@ export function demoUpdateSlot(
   db.slots[idx] = updated;
 
   const topic = db.topics.find((t) => t.id === updated.topic_id) ?? null;
-  const slotDate = getDateForWeekDay(updated.week_start_date, updated.day_of_week);
-  db.audits.unshift({
-    id: crypto.randomUUID(),
-    action_type: "UPDATE_SLOT",
-    subject: updated.subject,
-    day_label: formatVNDayLabel(slotDate),
-    change_summary: `Cập nhật ca ${updated.subject} ${nextStart}-${nextEnd} (mục tiêu ${nextTargetCount} bài)`,
-    edit_reason: input.edit_reason,
-    created_at: new Date().toISOString(),
-  });
+  if (!futureWeek && editReason) {
+    const slotDate = getDateForWeekDay(
+      updated.week_start_date,
+      updated.day_of_week
+    );
+    db.audits.unshift({
+      id: crypto.randomUUID(),
+      action_type: "UPDATE_SLOT",
+      subject: updated.subject,
+      day_label: formatVNDayLabel(slotDate),
+      change_summary: `Cập nhật ca ${updated.subject} ${nextStart}-${nextEnd} (mục tiêu ${nextTargetCount} bài)`,
+      edit_reason: editReason,
+      created_at: new Date().toISOString(),
+    });
+  }
 
-  return { ...updated, topic };
+  return { slot: { ...updated, topic }, notified: !futureWeek };
 }
 
-export function demoDeleteSlot(id: string, editReason: string): boolean {
+export function demoDeleteSlot(
+  id: string,
+  editReasonRaw?: string
+): { deleted: true; notified: boolean } | { error: string } | null {
   const db = getDb();
   const idx = db.slots.findIndex((s) => s.id === id);
-  if (idx === -1) return false;
+  if (idx === -1) return null;
+
+  const prev = db.slots[idx];
+  const futureWeek = isFutureWeek(prev.week_start_date);
+  const editReason = validateEditReason(editReasonRaw);
+  if (!futureWeek && !editReason) {
+    return { error: "Lý do xóa ca học phải có ít nhất 10 ký tự." };
+  }
+
   const [removed] = db.slots.splice(idx, 1);
   db.sessions = db.sessions.filter((s) => s.slot_id !== id);
-  const slotDate = getDateForWeekDay(
-    removed.week_start_date,
-    removed.day_of_week
-  );
-  db.audits.unshift({
-    id: crypto.randomUUID(),
-    action_type: "DELETE_SLOT",
-    subject: removed.subject,
-    day_label: formatVNDayLabel(slotDate),
-    change_summary: `Xóa ca ${removed.subject} ${formatTimeHHMM(
-      removed.start_time
-    )}-${formatTimeHHMM(removed.end_time)}`,
-    edit_reason: editReason,
-    created_at: new Date().toISOString(),
-  });
-  return true;
+  if (!futureWeek && editReason) {
+    const slotDate = getDateForWeekDay(
+      removed.week_start_date,
+      removed.day_of_week
+    );
+    db.audits.unshift({
+      id: crypto.randomUUID(),
+      action_type: "DELETE_SLOT",
+      subject: removed.subject,
+      day_label: formatVNDayLabel(slotDate),
+      change_summary: `Xóa ca ${removed.subject} ${formatTimeHHMM(
+        removed.start_time
+      )}-${formatTimeHHMM(removed.end_time)}`,
+      edit_reason: editReason,
+      created_at: new Date().toISOString(),
+    });
+  }
+  return { deleted: true, notified: !futureWeek };
 }
 
 export function demoCloneWeek(input: {
@@ -661,7 +696,10 @@ export function demoCloneWeek(input: {
 
   db.slots.push(...cloned);
   const needNewTopicCount = cloned.filter(
-    (s) => s.slot_type === "study" && s.target_count === 0
+    (s) =>
+      s.slot_type === "study" &&
+      (Boolean(s.topic_id) || isTopicTrackedSubject(s.subject)) &&
+      s.target_count === 0
   ).length;
 
   return { clonedCount: cloned.length, needNewTopicCount };
@@ -785,6 +823,7 @@ export function demoCheckinSession(input: {
   date?: string;
   completed_problem_indices: number[];
   actual_completed_count?: number;
+  completed?: boolean;
   excuse_category?: string | null;
   excuse_note?: string | null;
 }):
@@ -792,6 +831,7 @@ export function demoCheckinSession(input: {
       session: SessionLog;
       topic: Topic | null;
       rolloverSuggestion: RolloverSuggestion | null;
+      makeupSuggestions: MakeupSlotSuggestion[];
     }
   | { error: string; status: number } {
   const db = getDb();
@@ -799,28 +839,37 @@ export function demoCheckinSession(input: {
   const slot = db.slots.find((s) => s.id === input.slot_id);
   if (!slot) return { error: "Không tìm thấy ca học.", status: 404 };
 
-  const uniqueCompleted = Array.from(
-    new Set(input.completed_problem_indices)
-  ).sort((a, b) => a - b);
-  const actualCount =
-    input.actual_completed_count !== undefined
+  const topicTracked = isTopicTrackedSlot(slot);
+  const uniqueCompleted = topicTracked
+    ? Array.from(new Set(input.completed_problem_indices)).sort((a, b) => a - b)
+    : [];
+  const actualCount = topicTracked
+    ? input.actual_completed_count !== undefined
       ? Math.max(input.actual_completed_count, uniqueCompleted.length)
-      : uniqueCompleted.length;
-  const isCompleted =
-    slot.target_count === 0 || actualCount >= slot.target_count;
+      : uniqueCompleted.length
+    : 0;
+  const isCompleted = topicTracked
+    ? input.completed === false
+      ? false
+      : slot.target_count === 0 || actualCount >= slot.target_count
+    : input.completed !== undefined
+    ? input.completed
+    : true;
 
   if (!isCompleted) {
     if (!input.excuse_category?.trim()) {
       return {
-        error:
-          "Số bài hoàn thành chưa đạt mục tiêu, vui lòng chọn nhóm lý do.",
+        error: topicTracked
+          ? "Số bài hoàn thành chưa đạt mục tiêu, vui lòng chọn nhóm lý do."
+          : "Ca học chưa hoàn thành, vui lòng chọn nhóm lý do.",
         status: 400,
       };
     }
     if (!input.excuse_note?.trim()) {
       return {
-        error:
-          "Số bài hoàn thành chưa đạt mục tiêu, vui lòng nhập ghi chú giải trình ngắn.",
+        error: topicTracked
+          ? "Số bài hoàn thành chưa đạt mục tiêu, vui lòng nhập ghi chú giải trình ngắn."
+          : "Ca học chưa hoàn thành, vui lòng nhập ghi chú giải trình ngắn.",
         status: 400,
       };
     }
@@ -879,61 +928,78 @@ export function demoCheckinSession(input: {
   }
 
   let rolloverSuggestion: RolloverSuggestion | null = null;
+  let makeupSuggestions: MakeupSlotSuggestion[] = [];
   if (!isCompleted) {
-    const doneSet = new Set(uniqueCompleted);
-    const remainingIndices = slot.target_indices.filter(
-      (idx) => !doneSet.has(idx)
-    );
-    const remainingCount = Math.max(
-      remainingIndices.length,
-      slot.target_count - actualCount
-    );
-    if (remainingCount > 0) {
-      const nextWeekStart = addDays(slot.week_start_date, 7);
-      const upcoming = db.slots
-        .filter(
-          (c) =>
-            c.subject === slot.subject &&
-            c.slot_type === "study" &&
-            c.id !== slot.id &&
-            (c.week_start_date === slot.week_start_date ||
-              c.week_start_date === nextWeekStart)
-        )
-        .map((c) => ({
-          slot: c,
-          slotDate: getDateForWeekDay(c.week_start_date, c.day_of_week),
-        }))
-        .filter(({ slot: c, slotDate }) => {
-          if (slotDate > dateStr) return true;
-          if (slotDate === dateStr) {
-            return timeToMinutes(c.start_time) > timeToMinutes(slot.end_time);
-          }
-          return false;
-        })
-        .sort((a, b) =>
-          a.slotDate !== b.slotDate
-            ? a.slotDate.localeCompare(b.slotDate)
-            : timeToMinutes(a.slot.start_time) -
-              timeToMinutes(b.slot.start_time)
-        );
+    if (topicTracked) {
+      const doneSet = new Set(uniqueCompleted);
+      const remainingIndices = slot.target_indices.filter(
+        (idx) => !doneSet.has(idx)
+      );
+      const remainingCount = Math.max(
+        remainingIndices.length,
+        slot.target_count - actualCount
+      );
+      if (remainingCount > 0) {
+        const nextWeekStart = addDays(slot.week_start_date, 7);
+        const upcoming = db.slots
+          .filter(
+            (c) =>
+              c.subject === slot.subject &&
+              c.slot_type === "study" &&
+              c.id !== slot.id &&
+              (c.week_start_date === slot.week_start_date ||
+                c.week_start_date === nextWeekStart)
+          )
+          .map((c) => ({
+            slot: c,
+            slotDate: getDateForWeekDay(c.week_start_date, c.day_of_week),
+          }))
+          .filter(({ slot: c, slotDate }) => {
+            if (slotDate > dateStr) return true;
+            if (slotDate === dateStr) {
+              return timeToMinutes(c.start_time) > timeToMinutes(slot.end_time);
+            }
+            return false;
+          })
+          .sort((a, b) =>
+            a.slotDate !== b.slotDate
+              ? a.slotDate.localeCompare(b.slotDate)
+              : timeToMinutes(a.slot.start_time) -
+                timeToMinutes(b.slot.start_time)
+          );
 
-      if (upcoming.length > 0) {
-        const best = upcoming[0];
-        rolloverSuggestion = {
-          target_slot_id: best.slot.id,
-          target_date: best.slotDate,
-          day_label: formatVNDayLabel(best.slotDate),
-          start_time: formatTimeHHMM(best.slot.start_time),
-          end_time: formatTimeHHMM(best.slot.end_time),
-          subject: best.slot.subject,
-          remaining_indices: remainingIndices,
-          remaining_count: remainingCount,
-        };
+        if (upcoming.length > 0) {
+          const best = upcoming[0];
+          rolloverSuggestion = {
+            target_slot_id: best.slot.id,
+            target_date: best.slotDate,
+            day_label: formatVNDayLabel(best.slotDate),
+            start_time: formatTimeHHMM(best.slot.start_time),
+            end_time: formatTimeHHMM(best.slot.end_time),
+            subject: best.slot.subject,
+            remaining_indices: remainingIndices,
+            remaining_count: remainingCount,
+          };
+        }
       }
+    }
+
+    if (!topicTracked || !rolloverSuggestion) {
+      makeupSuggestions = findFreeMakeupSlots({
+        sourceSlot: slot,
+        sourceDate: dateStr,
+        allSlots: db.slots,
+        maxSuggestions: 3,
+      });
     }
   }
 
-  return { session: log, topic: updatedTopic, rolloverSuggestion };
+  return {
+    session: log,
+    topic: updatedTopic,
+    rolloverSuggestion,
+    makeupSuggestions,
+  };
 }
 
 export function demoGetAudits(params: {

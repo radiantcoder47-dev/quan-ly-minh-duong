@@ -1,3 +1,4 @@
+import { formatStudyWhat, isTopicTrackedSlot } from "@/lib/study-helpers";
 import {
   calculateDelayMinutes,
   formatTimeHHMM,
@@ -166,12 +167,16 @@ export async function sendStudyStartAlert(params: {
   );
   const punctuality = delay <= 5 ? "Đúng giờ" : `Trễ ${delay} phút`;
 
+  const studyWhat = formatStudyWhat(params.slot, params.topic);
   const lines = [
     "📘 <b>NHẬT KÝ HỌC TẬP — ĐÃ VÀO BÀN HỌC</b>",
     `• <b>Ngày:</b> ${escapeHtml(dayLabel)}`,
     `• <b>Ca học:</b> ${escapeHtml(params.slot.subject)} (${timeRange})`,
-    ...(params.topic
-      ? [`• <b>Chuyên đề:</b> ${escapeHtml(params.topic.title)}`]
+    ...(studyWhat
+      ? [`• <b>Nội dung:</b> ${escapeHtml(studyWhat)}`]
+      : []),
+    ...(params.slot.notes
+      ? [`• <b>Ghi chú:</b> ${escapeHtml(params.slot.notes)}`]
       : []),
     `• <b>Thời điểm vào bàn:</b> ${startHHMM} (${punctuality})`,
   ];
@@ -206,21 +211,29 @@ export async function sendStudyCheckinAlert(params: {
   const timeRange = `${formatTimeHHMM(params.slot.start_time)} - ${formatTimeHHMM(
     params.slot.end_time
   )}`;
+  const topicTracked = isTopicTrackedSlot(params.slot);
+  const studyWhat = formatStudyWhat(params.slot, params.topic);
   const doneList =
     params.completedIndices.length > 0
       ? ` (${params.completedIndices.map((i) => `#${i}`).join(", ")})`
       : "";
-  const statusLine =
-    params.status === "completed"
+  const statusLine = topicTracked
+    ? params.status === "completed"
       ? `✅ Hoàn thành mục tiêu (${params.actualCompletedCount}/${params.slot.target_count} bài${doneList})`
-      : `⚠️ Chưa đủ mục tiêu (${params.actualCompletedCount}/${params.slot.target_count} bài${doneList})`;
+      : `⚠️ Chưa đủ mục tiêu (${params.actualCompletedCount}/${params.slot.target_count} bài${doneList})`
+    : params.status === "completed"
+    ? "✅ Đã hoàn thành"
+    : "⚠️ Chưa hoàn thành";
 
   const lines = [
     "📝 <b>NHẬT KÝ HỌC TẬP — BÁO CÁO NGHIỆM THU</b>",
     `• <b>Ngày:</b> ${escapeHtml(dayLabel)}`,
     `• <b>Ca học:</b> ${escapeHtml(params.slot.subject)} (${timeRange})`,
-    ...(params.topic
-      ? [`• <b>Chuyên đề:</b> ${escapeHtml(params.topic.title)}`]
+    ...(studyWhat
+      ? [`• <b>Nội dung:</b> ${escapeHtml(studyWhat)}`]
+      : []),
+    ...(params.slot.notes
+      ? [`• <b>Ghi chú:</b> ${escapeHtml(params.slot.notes)}`]
       : []),
     `• <b>Kết quả:</b> ${escapeHtml(statusLine)}`,
     ...(params.status === "incomplete" &&
@@ -273,20 +286,36 @@ export function buildStartReminderPayload(params: {
   const timeWindow = `${formatTimeHHMM(slot.start_time)} - ${formatTimeHHMM(
     slot.end_time
   )}`;
-  const topicTitle = topic ? topic.title : "Tự ôn tập / Chưa chọn chuyên đề";
+  const topicTracked = isTopicTrackedSlot(slot);
+  const studyWhat = formatStudyWhat(slot, topic);
   const targetDesc = formatProblemTargets(
     slot.target_count,
     slot.target_indices
   );
 
-  const html = [
+  const htmlLines = [
     `⏰ <b>[${timeWindow}]</b> Đến giờ học <b>${escapeHtml(
       slot.subject
     )}</b>!`,
-    `• <b>Chuyên đề:</b> ${escapeHtml(topicTitle)}`,
-    `• <b>Mục tiêu:</b> ${escapeHtml(targetDesc)}`,
+    ...(topicTracked
+      ? [
+          ...(studyWhat
+            ? [`• <b>Nội dung:</b> ${escapeHtml(studyWhat)}`]
+            : [
+                `• <b>Chuyên đề:</b> ${escapeHtml(
+                  topic?.title ?? "Tự ôn tập"
+                )}`,
+                `• <b>Mục tiêu:</b> ${escapeHtml(targetDesc)}`,
+              ]),
+          ...(slot.notes
+            ? [`• <b>Ghi chú:</b> ${escapeHtml(slot.notes)}`]
+            : []),
+        ]
+      : [
+          `• <b>Nội dung:</b> ${escapeHtml(slot.notes || slot.subject)}`,
+        ]),
     `• <i>Mở App để bấm bắt đầu ngồi vào bàn học nhé.</i>`,
-  ].join("\n");
+  ];
 
   const buttons: InlineKeyboardButton[] = [];
   if (topic?.problem_url) {
@@ -298,7 +327,7 @@ export function buildStartReminderPayload(params: {
   });
 
   return {
-    html,
+    html: htmlLines.join("\n"),
     replyMarkup: { inline_keyboard: [buttons] },
   };
 }
@@ -317,6 +346,8 @@ export function buildEndReminderPayload(params: {
   const timeWindow = `${formatTimeHHMM(slot.start_time)} - ${formatTimeHHMM(
     slot.end_time
   )}`;
+  const topicTracked = isTopicTrackedSlot(slot);
+  const studyWhat = formatStudyWhat(slot, topic);
   const targetDesc = formatProblemTargets(
     slot.target_count,
     slot.target_indices
@@ -324,8 +355,19 @@ export function buildEndReminderPayload(params: {
 
   const html = [
     `🏁 Hết giờ ca <b>${escapeHtml(slot.subject)}</b> (${timeWindow}). Em hãy mở App để nghiệm thu kết quả nhé!`,
-    ...(topic ? [`• <b>Chuyên đề:</b> ${escapeHtml(topic.title)}`] : []),
-    `• <b>Mục tiêu ca:</b> ${escapeHtml(targetDesc)}`,
+    ...(topicTracked
+      ? studyWhat
+        ? [`• <b>Nội dung:</b> ${escapeHtml(studyWhat)}`]
+        : [
+            ...(topic ? [`• <b>Chuyên đề:</b> ${escapeHtml(topic.title)}`] : []),
+            `• <b>Mục tiêu ca:</b> ${escapeHtml(targetDesc)}`,
+          ]
+      : [
+          `• <b>Nội dung:</b> ${escapeHtml(slot.notes || slot.subject)}`,
+        ]),
+    ...(topicTracked && slot.notes
+      ? [`• <b>Ghi chú:</b> ${escapeHtml(slot.notes)}`]
+      : []),
   ].join("\n");
 
   return {
@@ -377,11 +419,14 @@ export function formatDailySummaryMessage(params: {
     const totalSlots = studySlots.length;
     const completionPct = Math.round((completedSlots / totalSlots) * 100);
 
-    const totalTargetProblems = studySlots.reduce(
+    const trackedItems = studySlots.filter((item) =>
+      isTopicTrackedSlot(item.slot)
+    );
+    const totalTargetProblems = trackedItems.reduce(
       (acc, item) => acc + (item.slot.target_count || 0),
       0
     );
-    const totalDoneProblems = studySlots.reduce(
+    const totalDoneProblems = trackedItems.reduce(
       (acc, item) => acc + (item.log?.actual_completed_count || 0),
       0
     );
@@ -400,6 +445,8 @@ export function formatDailySummaryMessage(params: {
         slot.end_time
       )}`;
       const status = log?.status ?? "missed";
+      const topicTracked = isTopicTrackedSlot(slot);
+      const studyWhat = formatStudyWhat(slot, topic) ?? slot.notes;
 
       let icon = "❌";
       let statusText = "Bỏ lỡ";
@@ -408,9 +455,11 @@ export function formatDailySummaryMessage(params: {
         statusText = "Hoàn thành";
       } else if (status === "incomplete") {
         icon = "⚠️";
-        statusText = `Chưa đủ (${log?.actual_completed_count ?? 0}/${
-          slot.target_count
-        } bài)`;
+        statusText = topicTracked
+          ? `Chưa đủ (${log?.actual_completed_count ?? 0}/${
+              slot.target_count
+            } bài)`
+          : "Chưa hoàn thành";
       } else if (status === "in_progress") {
         icon = "⏳";
         statusText = "Chưa nghiệm thu";
@@ -434,6 +483,7 @@ export function formatDailySummaryMessage(params: {
       }
 
       const doneIndicesText =
+        topicTracked &&
         log?.completed_problem_indices &&
         log.completed_problem_indices.length > 0
           ? ` | Xong bài: ${log.completed_problem_indices
@@ -443,7 +493,7 @@ export function formatDailySummaryMessage(params: {
 
       lines.push(
         `${icon} <b>[${timeWindow}] ${escapeHtml(slot.subject)}</b>${
-          topic ? ` (${escapeHtml(topic.title)})` : ""
+          studyWhat ? ` (${escapeHtml(studyWhat)})` : ""
         }`
       );
       lines.push(`   • ${statusText} • ${punctuality}${doneIndicesText}`);

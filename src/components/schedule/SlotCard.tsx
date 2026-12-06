@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { SESSION_STATUS_LABELS, getSubjectStyle } from "@/lib/constants";
+import { formatStudyWhat, isTopicTrackedSlot } from "@/lib/study-helpers";
 import type { ScheduleSlotWithRelations } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,8 @@ export function SlotCard({
   const { metrics } = useViewportLayout();
   const style = getSubjectStyle(slot.subject);
   const isStudy = slot.slot_type === "study";
+  const topicTracked = isTopicTrackedSlot(slot);
+  const studyWhat = formatStudyWhat(slot, slot.topic);
   const statusInfo = slot.session_log
     ? SESSION_STATUS_LABELS[slot.session_log.status]
     : null;
@@ -76,44 +79,19 @@ export function SlotCard({
               <Badge className={statusInfo.className}>{statusInfo.label}</Badge>
             ) : (
               <Badge className="border-blue-100 bg-blue-50 text-blue-600">
-                Ca tự học
+                {topicTracked ? "Ca tự học" : "Tự học (Ghi chú)"}
               </Badge>
             )}
           </div>
 
-          {isStudy && slot.topic && (
+          {isStudy && studyWhat && (
             <p className="text-sm font-semibold text-slate-900">
-              Chuyên đề: {slot.topic.title}
+              {studyWhat}
             </p>
           )}
 
-          {isStudy && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-              {slot.target_indices && slot.target_indices.length > 0 ? (
-                <span>
-                  Mục tiêu:{" "}
-                  <strong className="text-slate-900">
-                    {slot.target_indices.length} bài (
-                    {slot.target_indices.map((i) => `#${i}`).join(", ")})
-                  </strong>
-                </span>
-              ) : slot.target_count > 0 ? (
-                <span>
-                  Mục tiêu:{" "}
-                  <strong className="text-slate-900">
-                    {slot.target_count} bài
-                  </strong>
-                </span>
-              ) : (
-                <span className="text-amber-700">
-                  Chưa gắn bài cụ thể (0 bài)
-                </span>
-              )}
-            </div>
-          )}
-
           {slot.notes && (
-            <p className="text-xs text-slate-500 italic">{slot.notes}</p>
+            <p className="text-xs text-slate-600 italic">{slot.notes}</p>
           )}
         </div>
 
@@ -146,9 +124,19 @@ export function SlotCard({
         </div>
       </div>
 
-      {isStudy && !compact && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
-          <Button asChild size="sm" variant="default" className="h-8 text-xs">
+      {isStudy && (
+        <div
+          className={cn(
+            "mt-2.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2",
+            compact && "mt-2 pt-1.5"
+          )}
+        >
+          <Button
+            asChild
+            size="sm"
+            variant="default"
+            className={cn(compact ? "h-7 px-2.5 text-[11px]" : "h-8 text-xs")}
+          >
             <Link
               href={`/study-now?slotId=${slot.id}&date=${
                 slot.slot_date ?? ""
@@ -165,7 +153,7 @@ export function SlotCard({
               type="button"
               size="sm"
               variant="outline"
-              className="h-8 text-xs"
+              className={cn(compact ? "h-7 px-2.5 text-[11px]" : "h-8 text-xs")}
               onClick={() => openExternalUrl(slot.topic!.problem_url!)}
             >
               <ExternalLink className="h-3.5 w-3.5" />

@@ -120,3 +120,12 @@ export interface RolloverSuggestion {
   remaining_indices: number[];
   remaining_count: number;
 }
+
+export interface MakeupSlotSuggestion {
+  week_start_date: string;
+  day_of_week: number;
+  date: string;
+  day_label: string;
+  start_time: string;
+  end_time: string;
+}

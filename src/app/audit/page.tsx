@@ -15,7 +15,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
-import { SESSION_STATUS_LABELS, TOPIC_SUBJECT_OPTIONS, getSubjectStyle } from "@/lib/constants";
+import {
+  AUDIT_SUBJECT_OPTIONS,
+  SESSION_STATUS_LABELS,
+  getSubjectStyle,
+} from "@/lib/constants";
+import { formatStudyWhat, isTopicTrackedSlot } from "@/lib/study-helpers";
 import {
   calculateDelayMinutes,
   formatVNDateTimeFromISO,
@@ -226,11 +231,25 @@ export default function AuditPage() {
                 </Badge>
               </div>
 
-              {log.slot?.topic && (
-                <p className="text-sm font-semibold text-slate-900">
-                  Chuyên đề: {log.slot.topic.title}
-                </p>
-              )}
+              {(() => {
+                const studyWhat = log.slot
+                  ? formatStudyWhat(log.slot, log.slot.topic)
+                  : null;
+                return (
+                  <>
+                    {studyWhat && (
+                      <p className="text-sm font-semibold text-slate-900">
+                        {studyWhat}
+                      </p>
+                    )}
+                    {log.slot?.notes && (
+                      <p className="text-xs italic text-slate-600">
+                        {log.slot.notes}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                 <span>
@@ -247,14 +266,29 @@ export default function AuditPage() {
                 </span>
                 <span>
                   Kết quả:{" "}
-                  <strong className="text-slate-900">
-                    {log.actual_completed_count}
-                    {log.slot ? `/${log.slot.target_count}` : ""} bài
-                  </strong>
-                  {log.completed_problem_indices?.length > 0 &&
-                    ` (${log.completed_problem_indices
-                      .map((i) => `#${i}`)
-                      .join(", ")})`}
+                  {log.slot && isTopicTrackedSlot(log.slot) ? (
+                    <>
+                      <strong className="text-slate-900">
+                        {log.actual_completed_count}/{log.slot.target_count} bài
+                      </strong>
+                      {log.completed_problem_indices?.length > 0 &&
+                        ` (${log.completed_problem_indices
+                          .map((i) => `#${i}`)
+                          .join(", ")})`}
+                    </>
+                  ) : (
+                    <strong className="text-slate-900">
+                      {log.status === "completed"
+                        ? "Đã hoàn thành"
+                        : log.status === "incomplete"
+                        ? "Chưa hoàn thành"
+                        : log.status === "missed"
+                        ? "Bỏ lỡ"
+                        : log.status === "in_progress"
+                        ? "Đang thực hiện"
+                        : "Chờ học"}
+                    </strong>
+                  )}
                 </span>
               </div>
 
@@ -306,7 +340,7 @@ export default function AuditPage() {
       {/* Bộ lọc nhanh theo môn & trạng thái */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
-          {["ALL", ...TOPIC_SUBJECT_OPTIONS].map((sub) => (
+          {["ALL", ...AUDIT_SUBJECT_OPTIONS].map((sub) => (
             <button
               key={sub}
               type="button"

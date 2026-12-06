@@ -17,7 +17,11 @@ import {
   SUBJECT_OPTIONS,
   getSubjectStyle,
 } from "@/lib/constants";
-import { timeToMinutes } from "@/lib/time";
+import {
+  isTopicTrackedSlot,
+  isTopicTrackedSubject,
+} from "@/lib/study-helpers";
+import { isFutureWeek, timeToMinutes } from "@/lib/time";
 import type { ScheduleSlotWithRelations, Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +33,7 @@ interface SlotFormModalProps {
   initialSlot: ScheduleSlotWithRelations | null;
   existingSlots?: ScheduleSlotWithRelations[];
   topics: Topic[];
-  onSaved: () => Promise<void>;
+  onSaved: (meta?: { notified?: boolean; isEdit?: boolean }) => Promise<void>;
   authHeaders: () => Record<string, string>;
 }
 
@@ -45,6 +49,7 @@ export function SlotFormModal({
   authHeaders,
 }: SlotFormModalProps) {
   const [slotType, setSlotType] = useState<"study" | "fixed">("study");
+  const [trackByTopic, setTrackByTopic] = useState<boolean>(true);
   const [dayOfWeek, setDayOfWeek] = useState<number>(defaultDayOfWeek);
   const [startTime, setStartTime] = useState("04:30");
   const [endTime, setEndTime] = useState("06:00");
@@ -57,10 +62,18 @@ export function SlotFormModal({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const futureWeek = isFutureWeek(weekStartDate);
+  const requiresReason = Boolean(initialSlot) && !futureWeek;
+
   useEffect(() => {
     if (!open) return;
     if (initialSlot) {
       setSlotType(initialSlot.slot_type);
+      setTrackByTopic(
+        initialSlot.slot_type === "study" &&
+          (isTopicTrackedSlot(initialSlot) ||
+            isTopicTrackedSubject(initialSlot.subject))
+      );
       setDayOfWeek(initialSlot.day_of_week);
       setStartTime(initialSlot.start_time.slice(0, 5));
       setEndTime(initialSlot.end_time.slice(0, 5));
@@ -71,6 +84,7 @@ export function SlotFormModal({
       setNotes(initialSlot.notes ?? "");
     } else {
       setSlotType("study");
+      setTrackByTopic(true);
       setDayOfWeek(defaultDayOfWeek);
       setStartTime("19:00");
       setEndTime("21:30");
@@ -115,16 +129,26 @@ export function SlotFormModal({
     });
   }, [topics, subject]);
 
+  function applyMode(nextType: "study" | "fixed", nextTrackByTopic: boolean) {
+    setSlotType(nextType);
+    setTrackByTopic(nextType === "study" && nextTrackByTopic);
+    if (nextType === "fixed" || !nextTrackByTopic) {
+      setTopicId("");
+      setTargetIndices([]);
+      setTargetCount("0");
+    } else if (targetCount === "0" && targetIndices.length === 0) {
+      setTargetCount("2");
+    }
+  }
+
   function handleSubjectChange(nextSubject: string) {
     setSubject(nextSubject);
     if (!initialSlot) {
       const style = getSubjectStyle(nextSubject);
-      setSlotType(style.defaultSlotType);
-      if (style.defaultSlotType === "fixed") {
-        setTopicId("");
-        setTargetIndices([]);
-        setTargetCount("0");
-      }
+      const nextTrack = Boolean(
+        style.defaultTrackByTopic ?? isTopicTrackedSubject(nextSubject)
+      );
+      applyMode(style.defaultSlotType, nextTrack);
     }
   }
 
@@ -153,8 +177,15 @@ export function SlotFormModal({
     e.preventDefault();
     const isEditing = Boolean(initialSlot);
     const trimmedReason = editReason.trim();
-    if (isEditing && trimmedReason.length < 10) {
-      setError("Vui lòng nhập lý do chỉnh sửa lịch (tối thiểu 10 ký tự).");
+    const isFreeNoteStudy = slotType === "study" && !trackByTopic;
+
+    if (isFreeNoteStudy && !notes.trim()) {
+      setError("Vui lòng nhập nội dung học / hoạt động vào phần ghi chú.");
+      return;
+    }
+
+    if (requiresReason && trimmedReason.length < 10) {
+      setError("Vui lòng nhập lý do chỉnh sửa lịch tuần này (tối thiểu 10 ký tự).");
       return;
     }
 
@@ -162,6 +193,7 @@ export function SlotFormModal({
     setLoading(true);
     try {
       const isStudy = slotType === "study";
+      const isTracked = isStudy && trackByTopic;
       const payload = {
         week_start_date: weekStartDate,
         day_of_week: dayOfWeek,
@@ -169,15 +201,15 @@ export function SlotFormModal({
         end_time: endTime,
         subject,
         slot_type: slotType,
-        topic_id: isStudy && topicId ? topicId : null,
-        target_indices: isStudy ? targetIndices : [],
-        target_count: isStudy
+        topic_id: isTracked && topicId ? topicId : null,
+        target_indices: isTracked ? targetIndices : [],
+        target_count: isTracked
           ? targetIndices.length > 0
             ? targetIndices.length
             : Number(targetCount || 0)
           : 0,
         notes: notes.trim() || null,
-        edit_reason: trimmedReason,
+        ...(requiresReason ? { edit_reason: trimmedReason } : {}),
       };
 
       const url = initialSlot
@@ -197,7 +229,7 @@ export function SlotFormModal({
       if (!res.ok) {
         throw new Error(data.error || "Không thể lưu ca học.");
       }
-      await onSaved();
+      await onSaved({ notified: Boolean(data.notified), isEdit: isEditing });
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Lỗi lưu dữ liệu.");
@@ -214,37 +246,53 @@ export function SlotFormModal({
             {initialSlot ? "Chỉnh sửa Ca học" : "Thêm Ca học mới"}
           </DialogTitle>
           <DialogDescription>
-            Hỗ trợ khung giờ từ 04:30 sáng đến 21:30 tối. Sau khi lưu sẽ tự động
-            gửi thông báo minh bạch vào nhóm Telegram gia đình.
+            Hỗ trợ khung giờ từ 04:30 sáng đến 21:30 tối.{" "}
+            {requiresReason
+              ? "Sau khi lưu chỉnh sửa tuần hiện tại sẽ gửi thông báo minh bạch vào nhóm Telegram."
+              : futureWeek
+              ? "Đang lập/sửa lịch cho tuần sau nên không ghi Nhật ký và không gửi thông báo Telegram."
+              : "Tạo ca mới đầu tuần không ghi Nhật ký chỉnh sửa."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {/* Loại ca */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-1.5">
             <button
               type="button"
-              onClick={() => setSlotType("study")}
+              onClick={() => applyMode("study", true)}
               className={cn(
-                "min-h-[42px] rounded-xl border text-xs font-bold transition-colors cursor-pointer",
-                slotType === "study"
+                "min-h-[44px] rounded-xl border px-2 py-1.5 text-[11px] font-bold leading-tight transition-colors cursor-pointer",
+                slotType === "study" && trackByTopic
                   ? "border-blue-600 bg-blue-50 text-blue-700"
                   : "border-slate-200 bg-white text-slate-600"
               )}
             >
-              📚 Ca tự học (Nhắc & KPI)
+              💻 Tự học theo chuyên đề (TIN)
             </button>
             <button
               type="button"
-              onClick={() => setSlotType("fixed")}
+              onClick={() => applyMode("study", false)}
               className={cn(
-                "min-h-[42px] rounded-xl border text-xs font-bold transition-colors cursor-pointer",
+                "min-h-[44px] rounded-xl border px-2 py-1.5 text-[11px] font-bold leading-tight transition-colors cursor-pointer",
+                slotType === "study" && !trackByTopic
+                  ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                  : "border-slate-200 bg-white text-slate-600"
+              )}
+            >
+              📝 Tự học theo ghi chú (BT / Thể dục)
+            </button>
+            <button
+              type="button"
+              onClick={() => applyMode("fixed", false)}
+              className={cn(
+                "min-h-[44px] rounded-xl border px-2 py-1.5 text-[11px] font-bold leading-tight transition-colors cursor-pointer",
                 slotType === "fixed"
                   ? "border-slate-700 bg-slate-100 text-slate-900"
                   : "border-slate-200 bg-white text-slate-600"
               )}
             >
-              🏫 Lịch cố định (Chỉ xem)
+              🏫 Lịch cố định (Đi học)
             </button>
           </div>
 
@@ -320,7 +368,7 @@ export function SlotFormModal({
             </div>
           )}
 
-          {slotType === "study" && (
+          {slotType === "study" && trackByTopic && (
             <div className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/40 p-3">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-slate-700">
@@ -412,16 +460,22 @@ export function SlotFormModal({
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-slate-700">
-              Ghi chú (tùy chọn)
+              {slotType === "study" && !trackByTopic
+                ? "Nội dung học / Hoạt động *"
+                : "Ghi chú (tùy chọn)"}
             </label>
             <Input
-              placeholder="Ví dụ: Làm bài mức vừa, ôn lại lý thuyết trước khi code..."
+              placeholder={
+                slotType === "study" && !trackByTopic
+                  ? "Ví dụ: Chạy bộ 30 phút / Làm Reading Test 5 / Giải đề cô Hạnh..."
+                  : "Ví dụ: Làm bài mức vừa, ôn lại lý thuyết trước khi code..."
+              }
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
 
-          {initialSlot ? (
+          {requiresReason ? (
             <div className="space-y-1.5 border-t border-slate-100 pt-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-700">
@@ -457,8 +511,9 @@ export function SlotFormModal({
             </div>
           ) : (
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
-              Tạo ca mới không ghi vào Nhật ký chỉnh sửa; chỉ khi chỉnh sửa hoặc
-              xóa ca trong tuần mới ghi nhật ký & báo nhóm.
+              {futureWeek
+                ? "Đang lập/chỉnh sửa lịch cho tuần sau (từ Thứ 2 tuần kế tiếp trở đi): hệ thống không ghi Nhật ký chỉnh sửa và không gửi thông báo Telegram."
+                : "Tạo ca mới không ghi vào Nhật ký chỉnh sửa; chỉ khi chỉnh sửa hoặc xóa ca trong tuần hiện tại mới ghi nhật ký & báo nhóm."}
             </p>
           )}
 

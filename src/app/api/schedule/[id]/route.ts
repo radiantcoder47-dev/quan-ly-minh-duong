@@ -8,6 +8,7 @@ import {
   formatTimeHHMM,
   formatVNDayLabel,
   getDateForWeekDay,
+  isFutureWeek,
   timeToMinutes,
 } from "@/lib/time";
 import type { ScheduleSlot, Topic } from "@/lib/types";
@@ -22,7 +23,7 @@ const patchSlotSchema = z.object({
   target_count: z.coerce.number().int().min(0).max(200).optional(),
   target_indices: z.array(z.coerce.number().int().min(1)).optional(),
   notes: z.string().trim().nullable().optional(),
-  edit_reason: z.string(),
+  edit_reason: z.string().optional().default(""),
 });
 
 export async function PATCH(
@@ -44,14 +45,6 @@ export async function PATCH(
       );
     }
 
-    const editReason = validateEditReason(parsed.data.edit_reason);
-    if (!editReason) {
-      return NextResponse.json(
-        { error: "Lý do sửa ca học phải có ít nhất 10 ký tự." },
-        { status: 400 }
-      );
-    }
-
     if (!isSupabaseConfigured()) {
       const result = demoUpdateSlot(id, {
         day_of_week: parsed.data.day_of_week,
@@ -63,7 +56,7 @@ export async function PATCH(
         target_count: parsed.data.target_count,
         target_indices: parsed.data.target_indices,
         notes: parsed.data.notes,
-        edit_reason: editReason,
+        edit_reason: parsed.data.edit_reason,
       });
       if (!result) {
         return NextResponse.json(
@@ -74,7 +67,11 @@ export async function PATCH(
       if ("error" in result) {
         return NextResponse.json({ error: result.error }, { status: 400 });
       }
-      return NextResponse.json({ slot: result, demoMode: true });
+      return NextResponse.json({
+        slot: result.slot,
+        notified: result.notified,
+        demoMode: true,
+      });
     }
 
     const supabase = getSupabaseAdmin();
@@ -92,6 +89,14 @@ export async function PATCH(
     }
 
     const prev = existingData as ScheduleSlot & { topic: Topic | null };
+    const futureWeek = isFutureWeek(prev.week_start_date);
+    const editReason = validateEditReason(parsed.data.edit_reason);
+    if (!futureWeek && !editReason) {
+      return NextResponse.json(
+        { error: "Lý do sửa ca học phải có ít nhất 10 ký tự." },
+        { status: 400 }
+      );
+    }
     const nextStart = formatTimeHHMM(
       parsed.data.start_time ?? prev.start_time
     );
@@ -209,21 +214,23 @@ export async function PATCH(
     const dayLabel = formatVNDayLabel(slotDate);
     const changeSummary = `Ca ${nextSubject} ${nextTime}: ${changes.join("; ")}`;
 
-    await supabase.from("schedule_audit_logs").insert({
-      action_type: "UPDATE_SLOT",
-      subject: nextSubject,
-      day_label: dayLabel,
-      change_summary: changeSummary,
-      edit_reason: editReason,
-    });
+    if (!futureWeek && editReason) {
+      await supabase.from("schedule_audit_logs").insert({
+        action_type: "UPDATE_SLOT",
+        subject: nextSubject,
+        day_label: dayLabel,
+        change_summary: changeSummary,
+        edit_reason: editReason,
+      });
 
-    await sendAuditAlert({
-      changeSummary,
-      editReason,
-      dayLabel,
-    });
+      await sendAuditAlert({
+        changeSummary,
+        editReason,
+        dayLabel,
+      });
+    }
 
-    return NextResponse.json({ slot: updated });
+    return NextResponse.json({ slot: updated, notified: !futureWeek });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Lỗi server" },
@@ -244,23 +251,23 @@ export async function DELETE(
     const body = (await req.json().catch(() => ({}))) as {
       edit_reason?: string;
     };
-    const editReason = validateEditReason(body?.edit_reason);
-    if (!editReason) {
-      return NextResponse.json(
-        { error: "Lý do xóa ca học phải có ít nhất 10 ký tự." },
-        { status: 400 }
-      );
-    }
 
     if (!isSupabaseConfigured()) {
-      const deleted = demoDeleteSlot(id, editReason);
-      if (!deleted) {
+      const result = demoDeleteSlot(id, body?.edit_reason);
+      if (!result) {
         return NextResponse.json(
           { error: "Không tìm thấy ca học." },
           { status: 404 }
         );
       }
-      return NextResponse.json({ deleted: true, demoMode: true });
+      if ("error" in result) {
+        return NextResponse.json({ error: result.error }, { status: 400 });
+      }
+      return NextResponse.json({
+        deleted: true,
+        notified: result.notified,
+        demoMode: true,
+      });
     }
 
     const supabase = getSupabaseAdmin();
@@ -278,6 +285,15 @@ export async function DELETE(
     }
 
     const prev = existingData as ScheduleSlot & { topic: Topic | null };
+    const futureWeek = isFutureWeek(prev.week_start_date);
+    const editReason = validateEditReason(body?.edit_reason);
+    if (!futureWeek && !editReason) {
+      return NextResponse.json(
+        { error: "Lý do xóa ca học phải có ít nhất 10 ký tự." },
+        { status: 400 }
+      );
+    }
+
     const { error } = await supabase
       .from("schedule_slots")
       .delete()
@@ -287,30 +303,32 @@ export async function DELETE(
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    const slotDate = getDateForWeekDay(prev.week_start_date, prev.day_of_week);
-    const dayLabel = formatVNDayLabel(slotDate);
-    const timeRange = `${formatTimeHHMM(prev.start_time)}-${formatTimeHHMM(
-      prev.end_time
-    )}`;
-    const changeSummary = `Xóa ca ${prev.subject} ${timeRange}${
-      prev.topic ? ` (${prev.topic.title})` : ""
-    }`;
+    if (!futureWeek && editReason) {
+      const slotDate = getDateForWeekDay(prev.week_start_date, prev.day_of_week);
+      const dayLabel = formatVNDayLabel(slotDate);
+      const timeRange = `${formatTimeHHMM(prev.start_time)}-${formatTimeHHMM(
+        prev.end_time
+      )}`;
+      const changeSummary = `Xóa ca ${prev.subject} ${timeRange}${
+        prev.topic ? ` (${prev.topic.title})` : ""
+      }`;
 
-    await supabase.from("schedule_audit_logs").insert({
-      action_type: "DELETE_SLOT",
-      subject: prev.subject,
-      day_label: dayLabel,
-      change_summary: changeSummary,
-      edit_reason: editReason,
-    });
+      await supabase.from("schedule_audit_logs").insert({
+        action_type: "DELETE_SLOT",
+        subject: prev.subject,
+        day_label: dayLabel,
+        change_summary: changeSummary,
+        edit_reason: editReason,
+      });
 
-    await sendAuditAlert({
-      changeSummary,
-      editReason,
-      dayLabel,
-    });
+      await sendAuditAlert({
+        changeSummary,
+        editReason,
+        dayLabel,
+      });
+    }
 
-    return NextResponse.json({ deleted: true });
+    return NextResponse.json({ deleted: true, notified: !futureWeek });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Lỗi server" },

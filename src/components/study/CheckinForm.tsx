@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { EXCUSE_CATEGORIES } from "@/lib/constants";
+import { isTopicTrackedSlot } from "@/lib/study-helpers";
 import type {
+  MakeupSlotSuggestion,
   RolloverSuggestion,
   ScheduleSlotWithRelations,
 } from "@/lib/types";
@@ -18,7 +20,11 @@ interface CheckinFormProps {
   dateStr: string;
   isStudent: boolean;
   authHeaders: () => Record<string, string>;
-  onCheckedIn: (suggestion: RolloverSuggestion | null) => Promise<void>;
+  onCheckedIn: (payload: {
+    rolloverSuggestion: RolloverSuggestion | null;
+    makeupSuggestions: MakeupSlotSuggestion[];
+    status: "completed" | "incomplete";
+  }) => Promise<void>;
 }
 
 export function CheckinForm({
@@ -29,13 +35,18 @@ export function CheckinForm({
   onCheckedIn,
 }: CheckinFormProps) {
   const { metrics } = useViewportLayout();
-  const hasExplicitIndices = (slot.target_indices ?? []).length > 0;
+  const topicTracked = isTopicTrackedSlot(slot);
+  const hasExplicitIndices =
+    topicTracked && (slot.target_indices ?? []).length > 0;
   const initialChecked = slot.session_log?.completed_problem_indices ?? [];
 
   const [selectedIndices, setSelectedIndices] =
     useState<number[]>(initialChecked);
   const [manualCount, setManualCount] = useState<string>(
     String(slot.session_log?.actual_completed_count ?? slot.target_count ?? 0)
+  );
+  const [noteOutcome, setNoteOutcome] = useState<"completed" | "incomplete">(
+    slot.session_log?.status === "incomplete" ? "incomplete" : "completed"
   );
   const [excuseCategory, setExcuseCategory] = useState<string>(
     slot.session_log?.excuse_category ?? EXCUSE_CATEGORIES[0]
@@ -55,6 +66,9 @@ export function CheckinForm({
           (hasExplicitIndices ? 0 : slot.target_count)
       )
     );
+    setNoteOutcome(
+      slot.session_log?.status === "incomplete" ? "incomplete" : "completed"
+    );
     setExcuseCategory(
       slot.session_log?.excuse_category ?? EXCUSE_CATEGORIES[0]
     );
@@ -63,11 +77,14 @@ export function CheckinForm({
     setSuccessMsg(null);
   }, [slot, hasExplicitIndices]);
 
-  const effectiveCompletedCount = hasExplicitIndices
-    ? selectedIndices.length
-    : Number(manualCount || 0);
-  const needsExcuse =
-    slot.target_count > 0 && effectiveCompletedCount < slot.target_count;
+  const effectiveCompletedCount = topicTracked
+    ? hasExplicitIndices
+      ? selectedIndices.length
+      : Number(manualCount || 0)
+    : 0;
+  const needsExcuse = topicTracked
+    ? slot.target_count > 0 && effectiveCompletedCount < slot.target_count
+    : noteOutcome === "incomplete";
 
   function toggleIndex(num: number) {
     setSelectedIndices((prev) =>
@@ -83,7 +100,9 @@ export function CheckinForm({
 
     if (needsExcuse && !excuseNote.trim()) {
       setError(
-        "Số bài hoàn thành nhỏ hơn mục tiêu, em hãy nhập ghi chú giải trình ngắn nhé."
+        topicTracked
+          ? "Số bài hoàn thành nhỏ hơn mục tiêu, em hãy nhập ghi chú giải trình ngắn nhé."
+          : "Chưa hoàn thành ca học, em hãy nhập lý do cụ thể và xếp lịch học bù nhé."
       );
       return;
     }
@@ -102,7 +121,8 @@ export function CheckinForm({
           slot_id: slot.id,
           date: dateStr,
           completed_problem_indices: hasExplicitIndices ? selectedIndices : [],
-          actual_completed_count: effectiveCompletedCount,
+          actual_completed_count: topicTracked ? effectiveCompletedCount : 0,
+          completed: !needsExcuse,
           excuse_category: needsExcuse ? excuseCategory : null,
           excuse_note: needsExcuse ? excuseNote.trim() : null,
         }),
@@ -112,10 +132,16 @@ export function CheckinForm({
 
       setSuccessMsg(
         needsExcuse
-          ? "Đã lưu nghiệm thu (chưa đủ mục tiêu) kèm lý do giải trình."
-          : "Tuyệt vời! Đã nghiệm thu hoàn thành mục tiêu ca học."
+          ? topicTracked
+            ? "Đã lưu nghiệm thu (chưa đủ mục tiêu) kèm lý do giải trình."
+            : "Đã ghi nhận chưa hoàn thành kèm lý do — xem gợi ý lịch học bù bên dưới nhé."
+          : "Tuyệt vời! Đã xác nhận hoàn thành ca học."
       );
-      await onCheckedIn(data.rolloverSuggestion ?? null);
+      await onCheckedIn({
+        rolloverSuggestion: data.rolloverSuggestion ?? null,
+        makeupSuggestions: data.makeupSuggestions ?? [],
+        status: needsExcuse ? "incomplete" : "completed",
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Lỗi nghiệm thu");
     } finally {
@@ -130,21 +156,61 @@ export function CheckinForm({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-base font-bold text-slate-900">
-          Nghiệm thu cuối ca
+          {topicTracked ? "Nghiệm thu cuối ca" : "Báo cáo hoàn thành cuối ca"}
         </h3>
         <div className="flex items-center gap-1.5">
-          <PixelTag
-            label="Nút bài"
-            width={metrics.checkinButtonWidth}
-            height={metrics.checkinButtonHeight}
-          />
-          <span className="text-xs font-semibold text-slate-500">
-            Mục tiêu: {slot.target_count} bài
-          </span>
+          {topicTracked && (
+            <>
+              <PixelTag
+                label="Nút bài"
+                width={metrics.checkinButtonWidth}
+                height={metrics.checkinButtonHeight}
+              />
+              <span className="text-xs font-semibold text-slate-500">
+                Mục tiêu: {slot.target_count} bài
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      {hasExplicitIndices ? (
+      {!topicTracked ? (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-slate-700">
+            Kết quả thực hiện ca {slot.subject}:
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={!isStudent}
+              onClick={() => setNoteOutcome("completed")}
+              className={cn(
+                "flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer disabled:cursor-default",
+                noteOutcome === "completed"
+                  ? "border-emerald-600 bg-emerald-500 text-white shadow-2xs"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300"
+              )}
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              Đã hoàn thành
+            </button>
+            <button
+              type="button"
+              disabled={!isStudent}
+              onClick={() => setNoteOutcome("incomplete")}
+              className={cn(
+                "flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer disabled:cursor-default",
+                noteOutcome === "incomplete"
+                  ? "border-amber-500 bg-amber-500 text-white shadow-2xs"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300"
+              )}
+            >
+              <AlertTriangle className="h-4 w-4" />
+              Chưa hoàn thành
+            </button>
+          </div>
+        </div>
+      ) : hasExplicitIndices ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700">
@@ -215,8 +281,9 @@ export function CheckinForm({
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
             <AlertTriangle className="h-4 w-4 text-amber-600" />
             <span>
-              Chưa đủ mục tiêu ({effectiveCompletedCount}/{slot.target_count}{" "}
-              bài) — Bắt buộc giải trình:
+              {topicTracked
+                ? `Chưa đủ mục tiêu (${effectiveCompletedCount}/${slot.target_count} bài) — Bắt buộc giải trình:`
+                : "Chưa hoàn thành — Bắt buộc nhập lý do & xếp lịch bù:"}
             </span>
           </div>
 
