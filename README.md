@@ -8,7 +8,7 @@
 
 ---
 
-## Giới thiệu nhanh
+## Giới thiệu nhanh.
 
 Hệ thống kết hợp **Web App (Next.js + Telegram Mini App)** và **Telegram Bot** giúp gia đình và học sinh chuyên Tin đồng hành theo nguyên tắc:
 
