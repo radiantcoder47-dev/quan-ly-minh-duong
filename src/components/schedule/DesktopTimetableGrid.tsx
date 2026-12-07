@@ -50,7 +50,7 @@ interface DesktopTimetableGridProps {
   onDelete: (slot: ScheduleSlotWithRelations) => void;
 }
 
-const HOUR_TICKS = Array.from({ length: 18 }, (_, idx) => {
+const HOUR_TICKS = Array.from({ length: 19 }, (_, idx) => {
   const totalMin = 4 * 60 + 30 + idx * 60;
   const h = String(Math.floor(totalMin / 60)).padStart(2, "0");
   const m = String(totalMin % 60).padStart(2, "0");
@@ -101,7 +101,7 @@ export function DesktopTimetableGrid({
     >
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-500">
-          Bảng thời khóa biểu theo tỷ lệ giờ thực (04:30 → 21:30) • Bấm vào ca
+          Bảng thời khóa biểu theo tỷ lệ giờ thực (04:30 → 22:30) • Bấm vào ca
           để xem chi tiết
         </span>
         <PixelTag
@@ -211,7 +211,7 @@ export function DesktopTimetableGrid({
                 )}
               >
                 {/* Đường kẻ ngang mỗi giờ */}
-                {HOUR_TICKS.slice(0, 17).map((tick) => (
+                {HOUR_TICKS.slice(0, 18).map((tick) => (
                   <div
                     key={tick.label}
                     style={{

@@ -11,7 +11,7 @@ import {
 import type { MakeupSlotSuggestion, ScheduleSlot, Topic } from "@/lib/types";
 
 const DAY_START_MIN = 4 * 60 + 30; // 04:30
-const DAY_END_MIN = 21 * 60 + 30; // 21:30
+const DAY_END_MIN = 22 * 60 + 30; // 22:30
 const LUNCH_START_MIN = 11 * 60 + 30; // 11:30
 const LUNCH_END_MIN = 13 * 60 + 30; // 13:30
 
@@ -76,8 +76,8 @@ function roundUpTo15(minutes: number): number {
 }
 
 function scoreFreeWindow(startMin: number): number {
-  // Ưu tiên khung tối (19:00-21:30), chiều muộn (15:00-17:15), sáng sớm (04:30-06:30)
-  if (startMin >= 19 * 60 && startMin < 21 * 60 + 30) return 0;
+  // Ưu tiên khung tối (19:00-22:30), chiều muộn (15:00-17:15), sáng sớm (04:30-06:30)
+  if (startMin >= 19 * 60 && startMin < 22 * 60 + 30) return 0;
   if (startMin >= 15 * 60 && startMin < 17 * 60 + 15) return 1;
   if (startMin >= 4 * 60 + 30 && startMin < 6 * 60 + 30) return 2;
   return 3;
@@ -102,7 +102,7 @@ function mergeBusyIntervals(
 }
 
 /**
- * Tìm tối đa maxSuggestions khung giờ rảnh (04:30 -> 21:30) để gợi ý xếp lịch học bù
+ * Tìm tối đa maxSuggestions khung giờ rảnh (04:30 -> 22:30) để gợi ý xếp lịch học bù
  * khi ca tự học chưa hoàn thành.
  */
 export function findFreeMakeupSlots(params: {

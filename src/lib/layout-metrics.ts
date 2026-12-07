@@ -120,7 +120,7 @@ export function computeLayoutMetrics(
       Math.floor((contentWidth - timeAxisWidth - 6 * timetableGap) / 7)
     );
     const hourRowHeight = clamp(48, Math.round((safeVh - 220) / 10), 64);
-    const timetableTotalHeight = 17 * hourRowHeight; // 04:30 -> 21:30 (17 giờ)
+    const timetableTotalHeight = 18 * hourRowHeight; // 04:30 -> 22:30 (18 giờ)
     const timetableInnerWidth =
       timeAxisWidth + 7 * dayColWidth + 6 * timetableGap;
 
@@ -294,7 +294,7 @@ export function computeLayoutMetrics(
     timetableGap: 6,
     dayColWidth: 142,
     hourRowHeight: 48,
-    timetableTotalHeight: 17 * 48,
+    timetableTotalHeight: 18 * 48,
     timetableInnerWidth: 52 + 7 * 142 + 6 * 6,
     dayPillWidth,
     dayPillHeight,
@@ -323,11 +323,11 @@ export function computeLayoutMetrics(
 }
 
 export const TIMETABLE_START_MINUTE = 4 * 60 + 30; // 04:30 = 270
-export const TIMETABLE_END_MINUTE = 21 * 60 + 30; // 21:30 = 1290
+export const TIMETABLE_END_MINUTE = 22 * 60 + 30; // 22:30 = 1350
 
 /**
  * Tính vị trí topPx và chiều cao heightPx chính xác theo tỷ lệ phút -> pixel
- * trên bảng thời khóa biểu PC từ 04:30 đến 21:30.
+ * trên bảng thời khóa biểu PC từ 04:30 đến 22:30.
  */
 export function computeTimetableBlockRect(
   startTime: string,

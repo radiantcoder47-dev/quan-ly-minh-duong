@@ -246,7 +246,7 @@ export function SlotFormModal({
             {initialSlot ? "Chỉnh sửa Ca học" : "Thêm Ca học mới"}
           </DialogTitle>
           <DialogDescription>
-            Hỗ trợ khung giờ từ 04:30 sáng đến 21:30 tối.{" "}
+            Hỗ trợ khung giờ từ 04:30 sáng đến 22:30 tối.{" "}
             {requiresReason
               ? "Sau khi lưu chỉnh sửa tuần hiện tại sẽ gửi thông báo minh bạch vào nhóm Telegram."
               : futureWeek
