@@ -83,7 +83,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (slotData && saved.started_at) {
+    if (!existing?.started_at && slotData && saved.started_at) {
       const slotWithTopic = slotData as ScheduleSlot & { topic: Topic | null };
       await sendStudyStartAlert({
         slot: slotWithTopic,

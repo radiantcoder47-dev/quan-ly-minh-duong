@@ -149,6 +149,23 @@ export async function POST(req: Request) {
       .eq("date", dateStr)
       .maybeSingle();
 
+    const alreadyCheckedIn =
+      Boolean(existingLog?.checked_in_at) ||
+      existingLog?.status === "completed" ||
+      existingLog?.status === "incomplete";
+
+    if (alreadyCheckedIn) {
+      return NextResponse.json(
+        {
+          error:
+            "Ca học này đã được xác nhận nghiệm thu trước đó và đã khóa, không thể xác nhận lại.",
+          alreadyCheckedIn: true,
+          session: existingLog,
+        },
+        { status: 409 }
+      );
+    }
+
     const nowIso = new Date().toISOString();
     const { data: savedLog, error: logErr } = await supabase
       .from("session_logs")

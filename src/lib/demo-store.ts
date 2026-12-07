@@ -879,6 +879,17 @@ export function demoCheckinSession(input: {
   let log = db.sessions.find(
     (l) => l.slot_id === slot.id && l.date === dateStr
   );
+  const alreadyCheckedIn =
+    Boolean(log?.checked_in_at) ||
+    log?.status === "completed" ||
+    log?.status === "incomplete";
+  if (alreadyCheckedIn) {
+    return {
+      error:
+        "Ca học này đã được xác nhận nghiệm thu trước đó và đã khóa, không thể xác nhận lại.",
+      status: 409,
+    };
+  }
   if (log) {
     log.started_at = log.started_at ?? nowIso;
     log.checked_in_at = nowIso;

@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, Check, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Lock } from "lucide-react";
 import { PixelTag } from "@/components/layout/PixelOverlayBadge";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { EXCUSE_CATEGORIES } from "@/lib/constants";
 import { isTopicTrackedSlot } from "@/lib/study-helpers";
+import { formatVNTimeFromISO } from "@/lib/time";
 import type {
   MakeupSlotSuggestion,
   RolloverSuggestion,
@@ -77,6 +78,15 @@ export function CheckinForm({
     setSuccessMsg(null);
   }, [slot, hasExplicitIndices]);
 
+  const isConfirmed =
+    Boolean(slot.session_log?.checked_in_at) ||
+    slot.session_log?.status === "completed" ||
+    slot.session_log?.status === "incomplete";
+  const isConfirmedCompleted =
+    isConfirmed && slot.session_log?.status === "completed";
+  const isFormDisabled = !isStudent || isConfirmed;
+  const checkedInTime = formatVNTimeFromISO(slot.session_log?.checked_in_at);
+
   const effectiveCompletedCount = topicTracked
     ? hasExplicitIndices
       ? selectedIndices.length
@@ -87,6 +97,7 @@ export function CheckinForm({
     : noteOutcome === "incomplete";
 
   function toggleIndex(num: number) {
+    if (isFormDisabled) return;
     setSelectedIndices((prev) =>
       prev.includes(num)
         ? prev.filter((i) => i !== num)
@@ -96,7 +107,7 @@ export function CheckinForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!isStudent) return;
+    if (!isStudent || isConfirmed || loading) return;
 
     if (needsExcuse && !excuseNote.trim()) {
       setError(
@@ -152,12 +163,26 @@ export function CheckinForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+      className={cn(
+        "space-y-4 rounded-2xl border p-4 shadow-2xs transition-colors",
+        isConfirmed
+          ? isConfirmedCompleted
+            ? "border-emerald-200 bg-emerald-50/30"
+            : "border-amber-200 bg-amber-50/30"
+          : "border-slate-200 bg-white"
+      )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-base font-bold text-slate-900">
-          {topicTracked ? "Nghiệm thu cuối ca" : "Báo cáo hoàn thành cuối ca"}
-        </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-base font-bold text-slate-900">
+            {topicTracked ? "Nghiệm thu cuối ca" : "Báo cáo hoàn thành cuối ca"}
+          </h3>
+          {!isConfirmed && isStudent && (
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+              Đang chọn • Chờ xác nhận
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-1.5">
           {topicTracked && (
             <>
@@ -174,21 +199,54 @@ export function CheckinForm({
         </div>
       </div>
 
+      {isConfirmed && (
+        <div
+          className={cn(
+            "flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold select-none",
+            isConfirmedCompleted
+              ? "border-emerald-200 bg-emerald-100/70 text-emerald-900"
+              : "border-amber-200 bg-amber-100/70 text-amber-950"
+          )}
+        >
+          <Lock className="h-4 w-4 shrink-0" />
+          <span>
+            {isConfirmedCompleted
+              ? "Đã xác nhận hoàn thành"
+              : "Đã xác nhận chưa hoàn thành"}
+            {checkedInTime ? ` lúc ${checkedInTime}` : ""} — Đã khóa, không thể
+            xác nhận lại.
+          </span>
+        </div>
+      )}
+
       {!topicTracked ? (
         <div className="space-y-2">
           <p className="text-xs font-semibold text-slate-700">
-            Kết quả thực hiện ca {slot.subject}:
+            {isConfirmed
+              ? `Kết quả đã chốt cho ca ${slot.subject}:`
+              : `Kết quả thực hiện ca ${slot.subject}:`}
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              disabled={!isStudent}
-              onClick={() => setNoteOutcome("completed")}
+              disabled={isFormDisabled}
+              tabIndex={isConfirmed ? -1 : undefined}
+              onClick={() => !isFormDisabled && setNoteOutcome("completed")}
               className={cn(
-                "flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer disabled:cursor-default",
-                noteOutcome === "completed"
-                  ? "border-emerald-600 bg-emerald-500 text-white shadow-2xs"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300"
+                "flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-all",
+                isConfirmed
+                  ? cn(
+                      "pointer-events-none select-none cursor-not-allowed",
+                      noteOutcome === "completed"
+                        ? "border-emerald-300 bg-emerald-100 text-emerald-900"
+                        : "border-slate-200 bg-slate-100 text-slate-400 opacity-50"
+                    )
+                  : cn(
+                      "cursor-pointer disabled:cursor-default",
+                      noteOutcome === "completed"
+                        ? "border-dashed border-blue-500 bg-blue-50 text-blue-800 ring-2 ring-blue-200 hover:bg-blue-100"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300"
+                    )
               )}
             >
               <CheckCircle2 className="h-4 w-4" />
@@ -196,13 +254,24 @@ export function CheckinForm({
             </button>
             <button
               type="button"
-              disabled={!isStudent}
-              onClick={() => setNoteOutcome("incomplete")}
+              disabled={isFormDisabled}
+              tabIndex={isConfirmed ? -1 : undefined}
+              onClick={() => !isFormDisabled && setNoteOutcome("incomplete")}
               className={cn(
-                "flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer disabled:cursor-default",
-                noteOutcome === "incomplete"
-                  ? "border-amber-500 bg-amber-500 text-white shadow-2xs"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300"
+                "flex min-h-[50px] items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition-all",
+                isConfirmed
+                  ? cn(
+                      "pointer-events-none select-none cursor-not-allowed",
+                      noteOutcome === "incomplete"
+                        ? "border-amber-300 bg-amber-100 text-amber-950"
+                        : "border-slate-200 bg-slate-100 text-slate-400 opacity-50"
+                    )
+                  : cn(
+                      "cursor-pointer disabled:cursor-default",
+                      noteOutcome === "incomplete"
+                        ? "border-dashed border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-200 hover:bg-amber-100"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300"
+                    )
               )}
             >
               <AlertTriangle className="h-4 w-4" />
@@ -214,9 +283,11 @@ export function CheckinForm({
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700">
-              Tick chọn các bài đã làm xong trong ca:
+              {isConfirmed
+                ? "Danh sách bài đã xác nhận trong ca:"
+                : "Tick chọn các bài đã làm xong trong ca:"}
             </span>
-            {isStudent && (
+            {isStudent && !isConfirmed && (
               <button
                 type="button"
                 onClick={() => setSelectedIndices([...slot.target_indices])}
@@ -240,20 +311,36 @@ export function CheckinForm({
                 <button
                   key={num}
                   type="button"
-                  disabled={!isStudent}
+                  disabled={isFormDisabled}
+                  tabIndex={isConfirmed ? -1 : undefined}
                   onClick={() => toggleIndex(num)}
                   style={{
                     width: `${metrics.checkinButtonWidth}px`,
                     height: `${metrics.checkinButtonHeight}px`,
                   }}
                   className={cn(
-                    "flex items-center justify-center gap-1.5 rounded-xl border text-sm font-bold transition-all cursor-pointer disabled:cursor-default",
-                    checked
-                      ? "border-emerald-500 bg-emerald-500 text-white shadow-2xs"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400"
+                    "flex items-center justify-center gap-1.5 rounded-xl border text-sm font-bold transition-all",
+                    isConfirmed
+                      ? cn(
+                          "pointer-events-none select-none cursor-not-allowed",
+                          checked
+                            ? "border-emerald-300 bg-emerald-100 text-emerald-900"
+                            : "border-slate-200 bg-slate-100 text-slate-400 opacity-70"
+                        )
+                      : cn(
+                          "cursor-pointer disabled:cursor-default",
+                          checked
+                            ? "border-dashed border-blue-500 bg-blue-50 text-blue-800 ring-2 ring-blue-200 hover:bg-blue-100"
+                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 hover:bg-blue-50/30"
+                        )
                   )}
                 >
-                  {checked && <Check className="h-4 w-4" />}
+                  {checked &&
+                    (isConfirmed ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                    ) : (
+                      <Check className="h-4 w-4 text-blue-600" />
+                    ))}
                   <span>Bài #{num}</span>
                 </button>
               );
@@ -269,7 +356,10 @@ export function CheckinForm({
             type="number"
             min={0}
             max={100}
-            disabled={!isStudent}
+            disabled={isFormDisabled}
+            className={
+              isConfirmed ? "pointer-events-none bg-slate-100 text-slate-700" : ""
+            }
             value={manualCount}
             onChange={(e) => setManualCount(e.target.value)}
           />
@@ -282,7 +372,11 @@ export function CheckinForm({
             <AlertTriangle className="h-4 w-4 text-amber-600" />
             <span>
               {topicTracked
-                ? `Chưa đủ mục tiêu (${effectiveCompletedCount}/${slot.target_count} bài) — Bắt buộc giải trình:`
+                ? `Chưa đủ mục tiêu (${effectiveCompletedCount}/${slot.target_count} bài) — ${
+                    isConfirmed ? "Lý do đã ghi nhận:" : "Bắt buộc giải trình:"
+                  }`
+                : isConfirmed
+                ? "Chưa hoàn thành — Lý do đã ghi nhận:"
                 : "Chưa hoàn thành — Bắt buộc nhập lý do & xếp lịch bù:"}
             </span>
           </div>
@@ -292,7 +386,10 @@ export function CheckinForm({
               Nhóm nguyên nhân *
             </label>
             <Select
-              disabled={!isStudent}
+              disabled={isFormDisabled}
+              className={
+                isConfirmed ? "pointer-events-none bg-slate-100 text-slate-700" : ""
+              }
               value={excuseCategory}
               onChange={(e) => setExcuseCategory(e.target.value)}
             >
@@ -309,7 +406,10 @@ export function CheckinForm({
               Ghi chú cụ thể *
             </label>
             <Textarea
-              disabled={!isStudent}
+              disabled={isFormDisabled}
+              className={
+                isConfirmed ? "pointer-events-none bg-slate-100 text-slate-700" : ""
+              }
               placeholder="Ví dụ: Kẹt bài #6 ở phần xử lý trường hợp đồ thị không liên thông..."
               value={excuseNote}
               onChange={(e) => setExcuseNote(e.target.value)}
@@ -324,14 +424,33 @@ export function CheckinForm({
         </p>
       )}
 
-      {successMsg && (
+      {successMsg && !isConfirmed && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      {isStudent ? (
+      {isConfirmed ? (
+        <div
+          style={{ height: "50px" }}
+          aria-disabled="true"
+          className={cn(
+            "flex w-full items-center justify-center gap-2 rounded-xl border text-sm font-bold pointer-events-none select-none cursor-not-allowed",
+            isConfirmedCompleted
+              ? "border-emerald-200 bg-emerald-100/80 text-emerald-800"
+              : "border-amber-200 bg-amber-100/80 text-amber-900"
+          )}
+        >
+          <Lock className="h-4 w-4" />
+          <span>
+            {isConfirmedCompleted
+              ? "Đã xác nhận hoàn thành ca học"
+              : "Đã xác nhận kết quả & giải trình"}
+            {checkedInTime ? ` (${checkedInTime})` : ""}
+          </span>
+        </div>
+      ) : isStudent ? (
         <Button
           type="submit"
           variant={needsExcuse ? "default" : "success"}
