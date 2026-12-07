@@ -168,7 +168,7 @@ CREATE POLICY "Allow read schedule_audit_logs" ON public.schedule_audit_logs
 -- ============================================================================
 -- (TÙY CHỌN) CẤU HÌNH SUPABASE PG_CRON THAY CHO CRON-JOB.ORG
 -- Nếu muốn chạy Cron trực tiếp bên trong Supabase (gói Free có hỗ trợ pg_cron + pg_net),
--- hãy bỏ chú thích đoạn dưới đây, thay <DOMAIN_VERCEL> và <CRON_SECRET> rồi chạy lại:
+-- hãy bỏ chú thích đoạn dưới đây, thay <CRON_SECRET> rồi chạy lại trong SQL Editor:
 -- ============================================================================
 -- CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- CREATE EXTENSION IF NOT EXISTS pg_net;
@@ -177,7 +177,7 @@ CREATE POLICY "Allow read schedule_audit_logs" ON public.schedule_audit_logs
 --   '*/5 * * * *',
 --   $$
 --   SELECT net.http_get(
---     url := 'https://<DOMAIN_VERCEL>/api/cron/tick',
+--     url := 'https://quan-ly-minh-duong-p22j.vercel.app/api/cron/tick',
 --     headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>')
 --   );
 --   $$

@@ -47,6 +47,8 @@ async function releaseDispatch(dispatchKey: string) {
     .eq("dispatch_key", dispatchKey);
 }
 
+const TRACKED_END_LIMIT_MINUTE = 21 * 60 + 30; // 21:30
+
 async function runCronTick() {
   const vnNow = getVNNow();
   const supabase = getSupabaseAdmin();
@@ -63,9 +65,10 @@ async function runCronTick() {
     throw new Error(slotsErr.message);
   }
 
-  const studySlots = (slotsData ?? []) as Array<
+  // Chỉ ghi nhận & nhắc nhở các ca học kết thúc <= 21:30; ca 21:30-22:30 chỉ hiển thị để xem
+  const studySlots = ((slotsData ?? []) as Array<
     ScheduleSlot & { topic: Topic | null }
-  >;
+  >).filter((slot) => timeToMinutes(slot.end_time) <= TRACKED_END_LIMIT_MINUTE);
   const slotIds = studySlots.map((s) => s.id);
 
   const logMap = new Map<string, SessionLog>();
