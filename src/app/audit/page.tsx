@@ -20,6 +20,7 @@ import {
   SESSION_STATUS_LABELS,
   getSubjectStyle,
 } from "@/lib/constants";
+import { mergeSubjectOptions, useCustomSubjects } from "@/lib/custom-subjects";
 import { formatStudyWhat, isTopicTrackedSlot } from "@/lib/study-helpers";
 import {
   calculateDelayMinutes,
@@ -60,6 +61,16 @@ export default function AuditPage() {
   const [loading, setLoading] = useState(true);
   const [subjectFilter, setSubjectFilter] = useState<string>("ALL");
   const [onlyIssueSessions, setOnlyIssueSessions] = useState(false);
+  const { customSubjects } = useCustomSubjects();
+
+  const filterSubjects = useMemo(
+    () =>
+      mergeSubjectOptions(AUDIT_SUBJECT_OPTIONS, customSubjects, [
+        ...audits.map((a) => a.subject),
+        ...sessions.map((s) => s.slot?.subject),
+      ]),
+    [customSubjects, audits, sessions]
+  );
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -340,7 +351,7 @@ export default function AuditPage() {
       {/* Bộ lọc nhanh theo môn & trạng thái */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
-          {["ALL", ...AUDIT_SUBJECT_OPTIONS].map((sub) => (
+          {["ALL", ...filterSubjects].map((sub) => (
             <button
               key={sub}
               type="button"

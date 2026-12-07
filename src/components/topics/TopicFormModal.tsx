@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { BookPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,12 +12,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { EDIT_REASON_SUGGESTIONS, TOPIC_SUBJECT_OPTIONS } from "@/lib/constants";
+import { mergeSubjectOptions, useCustomSubjects } from "@/lib/custom-subjects";
 import type { Topic } from "@/lib/types";
 
 interface TopicFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialTopic: Topic | null;
+  extraSubjects?: string[];
   onSubmit: (payload: {
     subject: string;
     title: string;
@@ -30,6 +33,7 @@ export function TopicFormModal({
   open,
   onOpenChange,
   initialTopic,
+  extraSubjects = [],
   onSubmit,
 }: TopicFormModalProps) {
   const [subject, setSubject] = useState("TIN");
@@ -39,6 +43,22 @@ export function TopicFormModal({
   const [editReason, setEditReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const { customSubjects, addSubject } = useCustomSubjects();
+  const [addingSubject, setAddingSubject] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState("");
+  const [newSubjectError, setNewSubjectError] = useState<string | null>(null);
+
+  const subjectOptions = useMemo(
+    () =>
+      mergeSubjectOptions(
+        TOPIC_SUBJECT_OPTIONS,
+        customSubjects,
+        [...extraSubjects, initialTopic?.subject],
+        { excludeFixedCustom: true }
+      ),
+    [customSubjects, extraSubjects, initialTopic]
+  );
 
   useEffect(() => {
     if (open) {
@@ -53,10 +73,40 @@ export function TopicFormModal({
         setProblemUrl("");
         setTotalProblems("10");
       }
+      setAddingSubject(false);
+      setNewSubjectName("");
+      setNewSubjectError(null);
       setEditReason("");
       setError(null);
     }
   }, [open, initialTopic]);
+
+  function handleSaveNewSubject() {
+    const cleaned = newSubjectName.trim();
+    if (!cleaned) {
+      setNewSubjectError("Nhập tên môn học.");
+      return;
+    }
+    if (cleaned.length > 40) {
+      setNewSubjectError("Tên môn học tối đa 40 ký tự.");
+      return;
+    }
+    const existingMatch = subjectOptions.find(
+      (s) => s.toLowerCase() === cleaned.toLowerCase()
+    );
+    if (existingMatch) {
+      setSubject(existingMatch);
+      setAddingSubject(false);
+      setNewSubjectError(null);
+      return;
+    }
+
+    addSubject({ name: cleaned, mode: "topic_study" });
+    setSubject(cleaned);
+    setAddingSubject(false);
+    setNewSubjectName("");
+    setNewSubjectError(null);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -110,14 +160,27 @@ export function TopicFormModal({
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">
-                Môn học *
-              </label>
+              <div className="flex items-center justify-between gap-1">
+                <label className="text-xs font-semibold text-slate-700">
+                  Môn học *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddingSubject((prev) => !prev);
+                    setNewSubjectError(null);
+                  }}
+                  className="inline-flex items-center gap-0.5 text-[11px] font-bold text-blue-600 hover:underline cursor-pointer"
+                >
+                  <BookPlus className="h-3 w-3" />
+                  {addingSubject ? "Đóng" : "+ Thêm môn"}
+                </button>
+              </div>
               <Select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
               >
-                {TOPIC_SUBJECT_OPTIONS.map((opt) => (
+                {subjectOptions.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
@@ -138,6 +201,32 @@ export function TopicFormModal({
               />
             </div>
           </div>
+
+          {addingSubject && (
+            <div className="space-y-1.5 rounded-xl border border-blue-200 bg-blue-50/50 p-2.5">
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="Tên môn mới (VD: TOÁN, LÝ...)"
+                  value={newSubjectName}
+                  onChange={(e) => setNewSubjectName(e.target.value)}
+                  className="h-9 flex-1 bg-white text-xs"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-9 text-xs"
+                  onClick={handleSaveNewSubject}
+                >
+                  Lưu môn
+                </Button>
+              </div>
+              {newSubjectError && (
+                <p className="text-[11px] font-medium text-rose-600">
+                  {newSubjectError}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="space-y-1">
             <label className="text-xs font-semibold text-slate-700">

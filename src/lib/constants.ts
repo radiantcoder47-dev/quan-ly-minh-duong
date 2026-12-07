@@ -111,16 +111,55 @@ export const SUBJECT_STYLES: Record<string, SubjectStyle> = {
   },
 };
 
+const CUSTOM_SUBJECT_PALETTE = [
+  {
+    badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+    borderClass: "border-l-sky-600",
+    bgTintClass: "bg-sky-50/60",
+  },
+  {
+    badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+    borderClass: "border-l-rose-600",
+    bgTintClass: "bg-rose-50/60",
+  },
+  {
+    badgeClass: "bg-orange-100 text-orange-800 border-orange-200",
+    borderClass: "border-l-orange-500",
+    bgTintClass: "bg-orange-50/60",
+  },
+  {
+    badgeClass: "bg-purple-100 text-purple-800 border-purple-200",
+    borderClass: "border-l-purple-600",
+    bgTintClass: "bg-purple-50/60",
+  },
+  {
+    badgeClass: "bg-lime-100 text-lime-800 border-lime-200",
+    borderClass: "border-l-lime-600",
+    bgTintClass: "bg-lime-50/60",
+  },
+];
+
+function hashSubject(subject: string): number {
+  let h = 0;
+  for (let i = 0; i < subject.length; i += 1) {
+    h = (h * 31 + subject.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
 export function getSubjectStyle(subject: string): SubjectStyle {
-  return (
-    SUBJECT_STYLES[subject] ?? {
-      label: subject,
-      defaultSlotType: "study",
-      badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
-      borderClass: "border-l-sky-600",
-      bgTintClass: "bg-sky-50/60",
-    }
-  );
+  const known = SUBJECT_STYLES[subject];
+  if (known) return known;
+  const palette =
+    CUSTOM_SUBJECT_PALETTE[
+      hashSubject(subject.trim().toLowerCase()) % CUSTOM_SUBJECT_PALETTE.length
+    ];
+  return {
+    label: subject,
+    defaultSlotType: "study",
+    defaultTrackByTopic: false,
+    ...palette,
+  };
 }
 
 export const DAY_LABELS: Record<number, string> = {

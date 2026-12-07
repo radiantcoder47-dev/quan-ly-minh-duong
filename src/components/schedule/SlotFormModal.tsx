@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, BookPlus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +17,12 @@ import {
   SUBJECT_OPTIONS,
   getSubjectStyle,
 } from "@/lib/constants";
+import {
+  type CustomSubjectMode,
+  getCustomSubjectConfig,
+  mergeSubjectOptions,
+  useCustomSubjects,
+} from "@/lib/custom-subjects";
 import {
   isTopicTrackedSlot,
   isTopicTrackedSubject,
@@ -62,11 +68,32 @@ export function SlotFormModal({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const { customSubjects, addSubject } = useCustomSubjects();
+  const [addingSubject, setAddingSubject] = useState(false);
+  const [newSubjectName, setNewSubjectName] = useState("");
+  const [newSubjectMode, setNewSubjectMode] =
+    useState<CustomSubjectMode>("note_study");
+  const [newSubjectError, setNewSubjectError] = useState<string | null>(null);
+
+  const subjectOptions = useMemo(
+    () =>
+      mergeSubjectOptions(SUBJECT_OPTIONS, customSubjects, [
+        ...existingSlots.map((s) => s.subject),
+        ...topics.map((t) => t.subject),
+        initialSlot?.subject,
+      ]),
+    [customSubjects, existingSlots, topics, initialSlot]
+  );
+
   const futureWeek = isFutureWeek(weekStartDate);
   const requiresReason = Boolean(initialSlot) && !futureWeek;
 
   useEffect(() => {
     if (!open) return;
+    setAddingSubject(false);
+    setNewSubjectName("");
+    setNewSubjectMode("note_study");
+    setNewSubjectError(null);
     if (initialSlot) {
       setSlotType(initialSlot.slot_type);
       setTrackByTopic(
@@ -144,12 +171,51 @@ export function SlotFormModal({
   function handleSubjectChange(nextSubject: string) {
     setSubject(nextSubject);
     if (!initialSlot) {
+      const custom = getCustomSubjectConfig(nextSubject, customSubjects);
+      if (custom) {
+        applyMode(
+          custom.mode === "fixed" ? "fixed" : "study",
+          custom.mode === "topic_study"
+        );
+        return;
+      }
       const style = getSubjectStyle(nextSubject);
       const nextTrack = Boolean(
         style.defaultTrackByTopic ?? isTopicTrackedSubject(nextSubject)
       );
       applyMode(style.defaultSlotType, nextTrack);
     }
+  }
+
+  function handleSaveNewSubject() {
+    const cleaned = newSubjectName.trim();
+    if (!cleaned) {
+      setNewSubjectError("Nhập tên môn học.");
+      return;
+    }
+    if (cleaned.length > 40) {
+      setNewSubjectError("Tên môn học tối đa 40 ký tự.");
+      return;
+    }
+    const existingMatch = subjectOptions.find(
+      (s) => s.toLowerCase() === cleaned.toLowerCase()
+    );
+    if (existingMatch) {
+      setSubject(existingMatch);
+      setAddingSubject(false);
+      setNewSubjectError(null);
+      return;
+    }
+
+    addSubject({ name: cleaned, mode: newSubjectMode });
+    setSubject(cleaned);
+    applyMode(
+      newSubjectMode === "fixed" ? "fixed" : "study",
+      newSubjectMode === "topic_study"
+    );
+    setAddingSubject(false);
+    setNewSubjectName("");
+    setNewSubjectError(null);
   }
 
   function handleTopicChange(nextTopicId: string) {
@@ -314,14 +380,27 @@ export function SlotFormModal({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-700">
-                Môn học / Hoạt động
-              </label>
+              <div className="flex items-center justify-between gap-1">
+                <label className="text-xs font-semibold text-slate-700">
+                  Môn học / Hoạt động
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddingSubject((prev) => !prev);
+                    setNewSubjectError(null);
+                  }}
+                  className="inline-flex items-center gap-0.5 text-[11px] font-bold text-blue-600 hover:underline cursor-pointer"
+                >
+                  <BookPlus className="h-3 w-3" />
+                  {addingSubject ? "Đóng" : "+ Thêm môn"}
+                </button>
+              </div>
               <Select
                 value={subject}
                 onChange={(e) => handleSubjectChange(e.target.value)}
               >
-                {SUBJECT_OPTIONS.map((sub) => (
+                {subjectOptions.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
                   </option>
@@ -329,6 +408,53 @@ export function SlotFormModal({
               </Select>
             </div>
           </div>
+
+          {addingSubject && (
+            <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/50 p-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  placeholder="Tên môn mới (VD: TOÁN, LÝ, TIẾNG ANH...)"
+                  value={newSubjectName}
+                  onChange={(e) => setNewSubjectName(e.target.value)}
+                  className="h-9 flex-1 bg-white text-xs"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-9 text-xs"
+                  onClick={handleSaveNewSubject}
+                >
+                  Lưu môn
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                {[
+                  { id: "note_study" as const, label: "📝 Tự học (Ghi chú)" },
+                  { id: "topic_study" as const, label: "💻 Theo chuyên đề" },
+                  { id: "fixed" as const, label: "🏫 Lịch cố định" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setNewSubjectMode(opt.id)}
+                    className={cn(
+                      "rounded-lg border px-2 py-1 font-semibold cursor-pointer",
+                      newSubjectMode === opt.id
+                        ? "border-blue-600 bg-blue-600 text-white"
+                        : "border-slate-200 bg-white text-slate-600"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {newSubjectError && (
+                <p className="text-[11px] font-medium text-rose-600">
+                  {newSubjectError}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">

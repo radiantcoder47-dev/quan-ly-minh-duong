@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { BookOpen, Plus, RefreshCw } from "lucide-react";
+import { BookOpen, BookPlus, Plus, RefreshCw } from "lucide-react";
+import { AddSubjectModal } from "@/components/shared/AddSubjectModal";
 import { ReasonModal } from "@/components/shared/ReasonModal";
 import { TopicCard } from "@/components/topics/TopicCard";
 import { TopicFormModal } from "@/components/topics/TopicFormModal";
@@ -9,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
-import { TOPIC_SUBJECT_OPTIONS } from "@/lib/constants";
+import { SUBJECT_OPTIONS, TOPIC_SUBJECT_OPTIONS } from "@/lib/constants";
+import { mergeSubjectOptions, useCustomSubjects } from "@/lib/custom-subjects";
 import { getVNNow } from "@/lib/time";
 import type { TopicWithSchedule } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -24,8 +26,31 @@ export default function TopicsPage() {
   const [filterSubject, setFilterSubject] = useState<string>("ALL");
 
   const [formOpen, setFormOpen] = useState(false);
+  const [addSubjectOpen, setAddSubjectOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<TopicWithSchedule | null>(
     null
+  );
+  const { customSubjects } = useCustomSubjects();
+
+  const filterSubjectOptions = useMemo(
+    () =>
+      mergeSubjectOptions(
+        TOPIC_SUBJECT_OPTIONS,
+        customSubjects,
+        topics.map((t) => t.subject),
+        { excludeFixedCustom: true }
+      ),
+    [customSubjects, topics]
+  );
+
+  const allExistingSubjects = useMemo(
+    () =>
+      mergeSubjectOptions(
+        SUBJECT_OPTIONS,
+        customSubjects,
+        topics.map((t) => t.subject)
+      ),
+    [customSubjects, topics]
   );
 
   const [pendingDelete, setPendingDelete] = useState<TopicWithSchedule | null>(
@@ -183,22 +208,32 @@ export default function TopicsPage() {
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
           </Button>
           {isStudent && (
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingTopic(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4" />
-              Thêm chuyên đề
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAddSubjectOpen(true)}
+              >
+                <BookPlus className="h-4 w-4" />
+                Thêm môn học
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setEditingTopic(null);
+                  setFormOpen(true);
+                }}
+              >
+                <Plus className="h-4 w-4" />
+                Thêm chuyên đề
+              </Button>
+            </>
           )}
         </div>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {["ALL", ...TOPIC_SUBJECT_OPTIONS].map((sub) => (
+        {["ALL", ...filterSubjectOptions].map((sub) => (
           <button
             key={sub}
             type="button"
@@ -283,7 +318,15 @@ export default function TopicsPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         initialTopic={editingTopic}
+        extraSubjects={topics.map((t) => t.subject)}
         onSubmit={handleSaveTopic}
+      />
+
+      <AddSubjectModal
+        open={addSubjectOpen}
+        onOpenChange={setAddSubjectOpen}
+        existingSubjects={allExistingSubjects}
+        defaultMode="topic_study"
       />
 
       <ReasonModal

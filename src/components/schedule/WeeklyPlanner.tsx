@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  BookPlus,
   Calendar,
   CalendarRange,
   ChevronLeft,
@@ -15,6 +16,7 @@ import { PixelTag } from "@/components/layout/PixelOverlayBadge";
 import { DesktopTimetableGrid } from "@/components/schedule/DesktopTimetableGrid";
 import { SlotCard } from "@/components/schedule/SlotCard";
 import { SlotFormModal } from "@/components/schedule/SlotFormModal";
+import { AddSubjectModal } from "@/components/shared/AddSubjectModal";
 import { ReasonModal } from "@/components/shared/ReasonModal";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +29,11 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
-import { DAY_LABELS, DAY_SHORT_LABELS } from "@/lib/constants";
+import { DAY_LABELS, DAY_SHORT_LABELS, SUBJECT_OPTIONS } from "@/lib/constants";
+import {
+  mergeSubjectOptions,
+  useCustomSubjects,
+} from "@/lib/custom-subjects";
 import {
   addDays,
   formatVNDayMonth,
@@ -64,7 +70,19 @@ export function WeeklyPlanner() {
   const [pendingDelete, setPendingDelete] =
     useState<ScheduleSlotWithRelations | null>(null);
   const [cloneModalOpen, setCloneModalOpen] = useState(false);
+  const [addSubjectOpen, setAddSubjectOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const { customSubjects } = useCustomSubjects();
+
+  const existingSubjectNames = useMemo(
+    () =>
+      mergeSubjectOptions(
+        SUBJECT_OPTIONS,
+        customSubjects,
+        [...slots.map((s) => s.subject), ...topics.map((t) => t.subject)]
+      ),
+    [customSubjects, slots, topics]
+  );
 
   const loadData = useCallback(async (targetWeek: string) => {
     setLoading(true);
@@ -281,6 +299,15 @@ export function WeeklyPlanner() {
 
           {isStudent && (
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAddSubjectOpen(true)}
+              >
+                <BookPlus className="h-3.5 w-3.5" />
+                Thêm môn học
+              </Button>
               <Button
                 type="button"
                 variant="outline"
@@ -620,6 +647,13 @@ export function WeeklyPlanner() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <AddSubjectModal
+        open={addSubjectOpen}
+        onOpenChange={setAddSubjectOpen}
+        existingSubjects={existingSubjectNames}
+        defaultMode="note_study"
+      />
 
       <Dialog open={cloneModalOpen} onOpenChange={setCloneModalOpen}>
         <DialogContent>
