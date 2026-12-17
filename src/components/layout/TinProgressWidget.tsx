@@ -54,41 +54,41 @@ function getRankInfo(percent: number): {
   if (percent >= 100) {
     return {
       label: "🏆 Chinh Phục VOI 2027",
-      badgeClass: "bg-amber-400/20 text-amber-200 border-amber-300/40",
+      badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
       quote: "Tuyệt đỉnh! Sẵn sàng bước vào kỳ thi Quốc gia!",
     };
   }
   if (percent >= 85) {
     return {
       label: "👑 Sắp Chạm Đỉnh",
-      badgeClass: "bg-amber-400/20 text-amber-200 border-amber-300/40",
+      badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
       quote: "Cờ đích ngay trước mắt, bứt tốc chặng cuối!",
     };
   }
   if (percent >= 60) {
     return {
       label: "🚀 Săn Giải QG",
-      badgeClass: "bg-emerald-400/20 text-emerald-200 border-emerald-300/40",
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
       quote: "Đã vượt quá nửa núi, phong độ rất ổn định!",
     };
   }
   if (percent >= 35) {
     return {
       label: "🔥 Chiến Binh OI",
-      badgeClass: "bg-cyan-400/20 text-cyan-200 border-cyan-300/40",
+      badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
       quote: "Mỗi bài AC là một bước tiến tới Giải Nhì!",
     };
   }
   if (percent >= 15) {
     return {
       label: "⚡ Tăng Tốc",
-      badgeClass: "bg-sky-400/20 text-sky-200 border-sky-300/40",
+      badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
       quote: "Đà leo núi đang lên, giữ nhịp đều mỗi ngày!",
     };
   }
   return {
     label: "🌱 Khởi Động",
-    badgeClass: "bg-indigo-400/20 text-indigo-200 border-indigo-300/40",
+    badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
     quote: "Hành trình 384 bài bắt đầu từ từng bước vững chắc!",
   };
 }
@@ -181,10 +181,10 @@ export function TinProgressWidget() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 p-3 text-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-b from-sky-50/90 via-white to-blue-50/70 p-3 text-slate-900 shadow-2xs">
       {/* Header Rank */}
       <div className="flex items-center justify-between gap-1">
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-700">
           <Rocket className="h-3 w-3" />
           Chinh Phục VOI 27
         </span>
@@ -198,8 +198,8 @@ export function TinProgressWidget() {
         </span>
       </div>
 
-      {/* Minh họa SVG Hành trình Leo núi Tin học */}
-      <div className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-slate-950/55">
+      {/* Minh họa SVG Leo núi Ban ngày Tươi sáng */}
+      <div className="mt-2 overflow-hidden rounded-xl border border-blue-100 bg-sky-50">
         <svg
           viewBox="0 0 216 112"
           className="block h-auto w-full"
@@ -207,55 +207,42 @@ export function TinProgressWidget() {
           aria-label={`Hành trình Tin học đã đạt ${stats.percent}%`}
         >
           <defs>
-            <linearGradient id="voiSkyGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#1e1b4b" />
-              <stop offset="55%" stopColor="#0f172a" />
-              <stop offset="100%" stopColor="#042f2e" />
+            <linearGradient id="voiDaySky" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#e0f2fe" />
+              <stop offset="100%" stopColor="#f8fafc" />
             </linearGradient>
-            <linearGradient id="voiMountainBack" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#312e81" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#0f172a" stopOpacity="0.95" />
+            <linearGradient id="voiDayMountainBack" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#93c5fd" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#dbeafe" stopOpacity="0.85" />
             </linearGradient>
-            <linearGradient id="voiMountainFront" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1e293b" />
-              <stop offset="100%" stopColor="#020617" />
+            <linearGradient id="voiDayMountainFront" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#eff6ff" />
             </linearGradient>
-            <linearGradient id="voiTrailGlow" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="55%" stopColor="#2dd4bf" />
-              <stop offset="100%" stopColor="#facc15" />
+            <linearGradient id="voiDayTrail" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#2563eb" />
+              <stop offset="55%" stopColor="#0ea5e9" />
+              <stop offset="100%" stopColor="#10b981" />
             </linearGradient>
           </defs>
 
-          <rect width="216" height="112" fill="url(#voiSkyGlow)" />
+          <rect width="216" height="112" fill="url(#voiDaySky)" />
 
-          {/* Các ngôi sao lấp lánh */}
-          <circle cx="26" cy="18" r="1.1" fill="#e0f2fe" opacity="0.8" />
-          <circle cx="58" cy="12" r="0.8" fill="#c7d2fe" opacity="0.65" />
-          <circle cx="94" cy="22" r="1.2" fill="#fde68a" opacity="0.85" />
-          <circle cx="132" cy="14" r="0.9" fill="#bae6fd" opacity="0.7" />
-          <circle cx="164" cy="10" r="1" fill="#fef08a" opacity="0.75" />
-          <circle cx="200" cy="30" r="0.9" fill="#a5f3fc" opacity="0.7" />
-
-          {/* Ánh cực quang trên đỉnh núi */}
-          <ellipse
-            cx="176"
-            cy="24"
-            rx="34"
-            ry="12"
-            fill="#38bdf8"
-            opacity="0.14"
-          />
+          {/* Mặt trời & mây trắng dịu */}
+          <circle cx="34" cy="22" r="13" fill="#fde047" opacity="0.35" />
+          <circle cx="34" cy="22" r="8" fill="#facc15" opacity="0.85" />
+          <ellipse cx="90" cy="20" rx="14" ry="5" fill="#ffffff" opacity="0.85" />
+          <ellipse cx="144" cy="17" rx="16" ry="5.5" fill="#ffffff" opacity="0.8" />
 
           {/* Dãy núi lớp sau */}
           <path
             d="M0 112 L0 86 L42 64 L82 78 L128 40 L184 22 L216 52 L216 112 Z"
-            fill="url(#voiMountainBack)"
+            fill="url(#voiDayMountainBack)"
           />
           {/* Dãy núi lớp trước */}
           <path
             d="M0 112 L0 98 L48 82 L94 72 L138 52 L184 26 L216 66 L216 112 Z"
-            fill="url(#voiMountainFront)"
+            fill="url(#voiDayMountainFront)"
           />
 
           {/* Cờ đỉnh VOI 27 */}
@@ -264,8 +251,8 @@ export function TinProgressWidget() {
             y1="22"
             x2="184"
             y2="6"
-            stroke="#fde047"
-            strokeWidth="1.5"
+            stroke="#d97706"
+            strokeWidth="1.6"
           />
           <path d="M184 6 L207 10.5 L184 15 Z" fill="#f59e0b" />
           <text
@@ -283,24 +270,24 @@ export function TinProgressWidget() {
           <polyline
             points={fullTrailLine}
             fill="none"
-            stroke="#64748b"
+            stroke="#94a3b8"
             strokeWidth="2"
             strokeDasharray="3 3"
             strokeLinecap="round"
-            opacity="0.55"
+            opacity="0.6"
           />
 
-          {/* Đoạn đường đã chinh phục phát sáng */}
+          {/* Đoạn đường đã chinh phục */}
           <polyline
             points={progressedLine}
             fill="none"
-            stroke="url(#voiTrailGlow)"
-            strokeWidth="3"
+            stroke="url(#voiDayTrail)"
+            strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
-          {/* 4 Cột mốc % trên đường */}
+          {/* 3 Cột mốc % trên đường */}
           {[
             { pct: 25, pt: PATH_POINTS[1], label: "25%" },
             { pct: 50, pt: PATH_POINTS[2], label: "50%" },
@@ -312,16 +299,16 @@ export function TinProgressWidget() {
                 <circle
                   cx={m.pt.x}
                   cy={m.pt.y}
-                  r="2.4"
-                  fill={reached ? "#facc15" : "#334155"}
-                  stroke={reached ? "#fef08a" : "#64748b"}
-                  strokeWidth="1"
+                  r="2.5"
+                  fill={reached ? "#10b981" : "#ffffff"}
+                  stroke={reached ? "#059669" : "#64748b"}
+                  strokeWidth="1.2"
                 />
                 <text
                   x={m.pt.x}
                   y={m.pt.y + 9.5}
                   textAnchor="middle"
-                  fill={reached ? "#fde68a" : "#94a3b8"}
+                  fill={reached ? "#047857" : "#475569"}
                   fontSize="6"
                   fontWeight="bold"
                   fontFamily="monospace"
@@ -332,21 +319,21 @@ export function TinProgressWidget() {
             );
           })}
 
-          {/* Điểm vị trí hiện tại (nhịp đập phát sáng) */}
+          {/* Điểm vị trí hiện tại */}
           <circle
             cx={climber.x}
             cy={climber.y}
             r="7"
-            fill="#38bdf8"
-            opacity="0.28"
+            fill="#3b82f6"
+            opacity="0.22"
           />
           <circle
             cx={climber.x}
             cy={climber.y}
-            r="3.8"
-            fill="#22d3ee"
+            r="4"
+            fill="#2563eb"
             stroke="#ffffff"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
           />
         </svg>
       </div>
@@ -354,44 +341,45 @@ export function TinProgressWidget() {
       {/* Chỉ số tiến độ tổng */}
       <div className="mt-2.5 space-y-1.5">
         <div className="flex items-baseline justify-between">
-          <span className="text-sm font-extrabold tracking-tight text-white">
+          <span className="text-sm font-extrabold tracking-tight text-slate-900">
             {stats.completedProblems}
-            <span className="text-xs font-semibold text-slate-300">
+            <span className="text-xs font-semibold text-slate-500">
               /{stats.totalProblems} bài TIN
             </span>
           </span>
-          <span className="font-mono text-xs font-bold text-cyan-300">
+          <span className="font-mono text-xs font-bold text-blue-700">
             {stats.percent}%
           </span>
         </div>
 
-        <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
           <div
             style={{ width: `${Math.min(100, Math.max(2, stats.percent))}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500 transition-all duration-500"
           />
         </div>
 
-        <div className="flex items-center justify-between text-[10.5px] text-slate-300">
+        <div className="flex items-center justify-between text-[10.5px] text-slate-600">
           <span>
-            Xong <strong className="text-white">{stats.completedTopics}</strong>/
+            Xong <strong className="text-slate-900">{stats.completedTopics}</strong>/
             {stats.totalTopics} chuyên đề
           </span>
           <span>
-            Còn <strong className="text-amber-300">{stats.remainingProblems}</strong> bài
+            Còn <strong className="text-amber-700">{stats.remainingProblems}</strong>{" "}
+            bài
           </span>
         </div>
       </div>
 
       {/* Dự đoán thời gian về đích */}
       {prediction && (
-        <div className="mt-2.5 space-y-2 rounded-xl border border-white/10 bg-white/5 p-2.5">
+        <div className="mt-2.5 space-y-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-2xs">
           <div className="flex items-center justify-between gap-1">
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-200">
-              <Flame className="h-3.5 w-3.5 text-amber-400" />
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-700">
+              <Flame className="h-3.5 w-3.5 text-amber-500" />
               Tốc độ/tuần:
             </span>
-            <div className="inline-flex items-center gap-1 rounded-lg bg-slate-900/80 px-1 py-0.5 ring-1 ring-white/15">
+            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1 py-0.5">
               <button
                 type="button"
                 aria-label="Giảm số bài mỗi tuần"
@@ -399,11 +387,11 @@ export function TinProgressWidget() {
                   setPaceCustomized(true);
                   setPace((p) => Math.max(1, p - 1));
                 }}
-                className="rounded p-0.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                className="rounded p-0.5 text-slate-600 hover:bg-slate-200 hover:text-slate-900 cursor-pointer"
               >
                 <Minus className="h-3 w-3" />
               </button>
-              <span className="min-w-[38px] text-center font-mono text-[11px] font-bold text-cyan-300">
+              <span className="min-w-[38px] text-center font-mono text-[11px] font-bold text-blue-700">
                 {pace} bài
               </span>
               <button
@@ -413,7 +401,7 @@ export function TinProgressWidget() {
                   setPaceCustomized(true);
                   setPace((p) => Math.min(60, p + 1));
                 }}
-                className="rounded p-0.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                className="rounded p-0.5 text-slate-600 hover:bg-slate-200 hover:text-slate-900 cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
               </button>
@@ -433,8 +421,8 @@ export function TinProgressWidget() {
                   className={cn(
                     "rounded-md border px-1.5 py-0.5 text-[9.5px] font-semibold transition-colors cursor-pointer",
                     pace === preset.value
-                      ? "border-cyan-400/70 bg-cyan-400/20 text-cyan-200"
-                      : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                      ? "border-blue-500 bg-blue-50 text-blue-700"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                   )}
                 >
                   {preset.label}
@@ -444,35 +432,35 @@ export function TinProgressWidget() {
           )}
 
           {stats.remainingProblems > 0 ? (
-            <div className="space-y-0.5 border-t border-white/10 pt-1.5 text-[11px]">
-              <div className="flex items-center justify-between text-slate-300">
+            <div className="space-y-0.5 border-t border-slate-100 pt-1.5 text-[11px]">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Dự kiến hoàn thành:</span>
-                <strong className="font-mono text-amber-300">
+                <strong className="font-mono text-amber-700">
                   ~{prediction.weeksLeft} tuần
                 </strong>
               </div>
-              <div className="flex items-center justify-between text-slate-200">
+              <div className="flex items-center justify-between text-slate-700">
                 <span className="inline-flex items-center gap-1">
-                  <CalendarCheck className="h-3 w-3 text-emerald-400" />
+                  <CalendarCheck className="h-3 w-3 text-emerald-600" />
                   Về đích ngày:
                 </span>
-                <strong className="font-mono text-emerald-300">
+                <strong className="font-mono text-emerald-700">
                   {prediction.finishDateLabel}
                 </strong>
               </div>
               {prediction.savedWeeks > 0 ? (
-                <p className="pt-0.5 text-[10px] text-emerald-300/90">
+                <p className="pt-0.5 text-[10px] text-emerald-700">
                   ⚡ Nhanh hơn <strong>{prediction.savedWeeks} tuần</strong> so với
                   nhịp mặc định!
                 </p>
               ) : (
-                <p className="pt-0.5 text-[10px] italic text-indigo-200/80">
+                <p className="pt-0.5 text-[10px] italic text-slate-500">
                   {rank.quote}
                 </p>
               )}
             </div>
           ) : (
-            <p className="border-t border-white/10 pt-1.5 text-[11px] font-bold text-amber-300">
+            <p className="border-t border-slate-100 pt-1.5 text-[11px] font-bold text-emerald-700">
               🎉 Đã hoàn thành toàn bộ {stats.totalProblems} bài!
             </p>
           )}
@@ -481,7 +469,7 @@ export function TinProgressWidget() {
 
       <Link
         href="/topics"
-        className="mt-2 flex items-center justify-between rounded-xl bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-200 transition-colors hover:bg-white/15 hover:text-white"
+        className="mt-2 flex items-center justify-between rounded-xl border border-blue-200/80 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 transition-colors hover:bg-blue-50"
       >
         <span>Xem {stats.totalTopics} chuyên đề</span>
         <ArrowRight className="h-3.5 w-3.5" />
