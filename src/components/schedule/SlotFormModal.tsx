@@ -24,6 +24,7 @@ import {
   useCustomSubjects,
 } from "@/lib/custom-subjects";
 import {
+  compareTopicsForDisplay,
   isTopicTrackedSlot,
   isTopicTrackedSubject,
 } from "@/lib/study-helpers";
@@ -144,7 +145,7 @@ export function SlotFormModal({
     });
   }, [existingSlots, dayOfWeek, startTime, endTime, initialSlot]);
 
-  // Sắp xếp chuyên đề cùng môn lên đầu
+  // Sắp xếp chuyên đề cùng môn lên đầu, sau đó theo thứ tự: đang học -> chưa học -> hoàn thành (giữ thứ tự Excel)
   const sortedTopics = useMemo(() => {
     return [...topics].sort((a, b) => {
       const aMatch =
@@ -152,7 +153,7 @@ export function SlotFormModal({
       const bMatch =
         b.subject === subject || subject.includes(b.subject) ? 0 : 1;
       if (aMatch !== bMatch) return aMatch - bMatch;
-      return a.title.localeCompare(b.title);
+      return compareTopicsForDisplay(a, b);
     });
   }, [topics, subject]);
 

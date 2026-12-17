@@ -153,6 +153,7 @@ export function CheckinForm({
         makeupSuggestions: data.makeupSuggestions ?? [],
         status: needsExcuse ? "incomplete" : "completed",
       });
+      window.dispatchEvent(new Event("md-tin-progress-updated"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Lỗi nghiệm thu");
     } finally {

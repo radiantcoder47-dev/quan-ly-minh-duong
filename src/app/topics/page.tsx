@@ -12,6 +12,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { useViewportLayout } from "@/contexts/ViewportLayoutContext";
 import { SUBJECT_OPTIONS, TOPIC_SUBJECT_OPTIONS } from "@/lib/constants";
 import { mergeSubjectOptions, useCustomSubjects } from "@/lib/custom-subjects";
+import { sortTopicsForDisplay } from "@/lib/study-helpers";
 import { getVNNow } from "@/lib/time";
 import type { TopicWithSchedule } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -83,8 +84,11 @@ export default function TopicsPage() {
   }, [loadTopics]);
 
   const filteredTopics = useMemo(() => {
-    if (filterSubject === "ALL") return topics;
-    return topics.filter((t) => t.subject === filterSubject);
+    const list =
+      filterSubject === "ALL"
+        ? topics
+        : topics.filter((t) => t.subject === filterSubject);
+    return sortTopicsForDisplay(list);
   }, [topics, filterSubject]);
 
   const summary = useMemo(() => {
@@ -124,6 +128,7 @@ export default function TopicsPage() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Lưu chuyên đề thất bại");
     await loadTopics();
+    window.dispatchEvent(new Event("md-tin-progress-updated"));
   }
 
   async function handleConfirmDelete(reason: string) {
@@ -143,6 +148,7 @@ export default function TopicsPage() {
       setPendingDelete(null);
       toast.success("Đã xóa chuyên đề và cập nhật Nhật ký.");
       await loadTopics();
+      window.dispatchEvent(new Event("md-tin-progress-updated"));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Lỗi xóa chuyên đề");
     } finally {
@@ -178,6 +184,7 @@ export default function TopicsPage() {
       setPendingToggle(null);
       toast.success("Đã cập nhật tiến độ bài tập.");
       await loadTopics();
+      window.dispatchEvent(new Event("md-tin-progress-updated"));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Lỗi cập nhật");
     } finally {

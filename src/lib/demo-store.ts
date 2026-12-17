@@ -4,8 +4,13 @@ import {
   findFreeMakeupSlots,
   isTopicTrackedSlot,
   isTopicTrackedSubject,
+  sortTopicsForDisplay,
 } from "@/lib/study-helpers";
 import { prepareClonedSlotPayload } from "@/lib/study-sync";
+import {
+  computeTinProgressStats,
+  type TinProgressStats,
+} from "@/lib/tin-progress";
 import {
   addDays,
   formatTimeHHMM,
@@ -67,62 +72,51 @@ function createInitialDemoDb(): DemoDatabase {
   const idIelts = "11111111-1111-4111-8111-111111111106";
   const idCoHanh = "11111111-1111-4111-8111-111111111107";
 
+  const makeTinTopic = (
+    id: string,
+    title: string,
+    url: string,
+    total: number,
+    doneCount = 0
+  ): Topic => ({
+    id,
+    subject: "TIN",
+    title,
+    problem_url: url,
+    total_problems: total,
+    completed_indices: doneCount > 0 ? makeRangeMap(1, doneCount, vnNow.dateStr) : {},
+    status: doneCount >= total ? "completed" : "in_progress",
+    created_at: nowIso,
+    updated_at: nowIso,
+  });
+
   const topics: Topic[] = [
-    {
-      id: idBfs,
-      subject: "TIN",
-      title: "BFS - DFS",
-      problem_url: "https://oj.vnoi.info/problems/?search=dfs",
-      total_problems: 15,
-      completed_indices: makeRangeMap(1, 15, vnNow.dateStr),
-      status: "completed",
-      created_at: nowIso,
-      updated_at: nowIso,
-    },
-    {
-      id: idKhopCau,
-      subject: "TIN",
-      title: "Khớp cầu",
-      problem_url: "https://oj.vnoi.info/problem/graph_",
-      total_problems: 8,
-      completed_indices: makeRangeMap(1, 4, vnNow.dateStr),
-      status: "in_progress",
-      created_at: nowIso,
-      updated_at: nowIso,
-    },
-    {
-      id: idTplt,
-      subject: "TIN",
-      title: "TPLT mạnh + DAG",
-      problem_url: "https://oj.vnoi.info/problem/tjalg",
-      total_problems: 12,
-      completed_indices: {},
-      status: "in_progress",
-      created_at: nowIso,
-      updated_at: nowIso,
-    },
-    {
-      id: idDijkstra,
-      subject: "TIN",
-      title: "Dijkstra",
-      problem_url: "https://oj.vnoi.info/problem/qbschool",
-      total_problems: 11,
-      completed_indices: {},
-      status: "in_progress",
-      created_at: nowIso,
-      updated_at: nowIso,
-    },
-    {
-      id: idSegTree,
-      subject: "TIN",
-      title: "Segment tree + Fenwick tree",
-      problem_url: "https://oj.vnoi.info/problem/segtree_itez1",
-      total_problems: 30,
-      completed_indices: makeRangeMap(1, 15, vnNow.dateStr),
-      status: "in_progress",
-      created_at: nowIso,
-      updated_at: nowIso,
-    },
+    makeTinTopic(idBfs, "BFS - DFS", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w24", 15, 15),
+    makeTinTopic(idKhopCau, "Khớp cầu", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w25", 8, 4),
+    makeTinTopic(idTplt, "TPLT mạnh + DAG + siêu đồ thị", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w26", 12, 9),
+    makeTinTopic(idDijkstra, "Dijkstra 1", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w27", 11, 11),
+    makeTinTopic("11111111-1111-4111-8111-111111111108", "Dijkstra 2", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w28", 20, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111109", "RMQ", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w31", 18, 0),
+    makeTinTopic(idSegTree, "Segment tree + Fenwick tree", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w32", 30, 15),
+    makeTinTopic("11111111-1111-4111-8111-111111111110", "Sweepline", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w35", 13, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111111", "DSU", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w36", 16, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111112", "LCA", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w37", 11, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111113", "Euler tour", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w38", 13, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111114", "Hash", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w39", 13, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111115", "Trie", "https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w40", 13, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111116", "Số học cơ bản", "https://oj.vnoi.info/contest/gogovoi_luyende02_week1", 24, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111117", "Modulo, tổ hợp, bao hàm loại trừ", "https://oj.vnoi.info/contest/gogovoi_luyende02_week2", 21, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111118", "Catalan", "https://oj.vnoi.info/contest/gogovoi_luyende02_week2_1", 13, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111119", "DP bitmask", "https://oj.vnoi.info/contest/gogovoi_luyende02_week3", 15, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111120", "DP digit", "https://oj.vnoi.info/contest/gogovoi_luyende02_week4", 12, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111121", "DP SOS", "https://oj.vnoi.info/contest/gogovoi_luyende02_week5", 6, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111122", "DP nhân ma trận", "https://oj.vnoi.info/contest/gogovoi_luyende02_week6", 11, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111123", "KMP", "https://oj.vnoi.info/contest/gogovoi_luyende02_week7", 9, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111124", "DP thứ tự từ điển", "https://oj.vnoi.info/contest/gogovoi_luyende02_week8", 11, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111125", "DP on tree", "https://oj.vnoi.info/contest/gogovoi_luyende02_week9", 13, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111126", "Hình học", "https://oj.vnoi.info/contest/gogovoi_luyende02_week10", 26, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111127", "Chia căn", "https://oj.vnoi.info/contest/gogovoi_luyende02_week13", 23, 0),
+    makeTinTopic("11111111-1111-4111-8111-111111111128", "DP chia để trị", "https://oj.vnoi.info/contest/gogovoi_luyende02_week17", 7, 0),
     {
       id: idIelts,
       subject: "IELTS",
@@ -326,12 +320,12 @@ export function demoGetTopics(): {
     }
   }
 
-  const topics = [...db.topics]
-    .sort((a, b) => a.subject.localeCompare(b.subject))
-    .map((t) => ({
+  const topics = sortTopicsForDisplay(
+    db.topics.map((t) => ({
       ...t,
       scheduled_indices_this_week: scheduleMap[t.id] ?? {},
-    }));
+    }))
+  );
 
   return { topics, weekStartDate: vnNow.weekStartDate };
 }
@@ -1026,4 +1020,19 @@ export function demoGetAudits(params: {
     );
   }
   return items.slice(0, params.limit ?? 50);
+}
+
+export function demoGetTinProgress(): TinProgressStats {
+  const db = getDb();
+  const vnNow = getVNNow();
+  return computeTinProgressStats({
+    tinTopics: db.topics.filter((t) => t.subject === "TIN"),
+    thisWeekTinSlots: db.slots.filter(
+      (s) =>
+        s.week_start_date === vnNow.weekStartDate &&
+        s.subject === "TIN" &&
+        s.slot_type === "study"
+    ),
+    todayDate: vnNow.dateStr,
+  });
 }

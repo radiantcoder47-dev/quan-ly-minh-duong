@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStudentPin } from "@/lib/auth";
 import { demoCreateTopic, demoGetTopics } from "@/lib/demo-store";
+import { sortTopicsForDisplay } from "@/lib/study-helpers";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import { formatTimeHHMM, formatVNDayLabel, getDateForWeekDay, getVNNow } from "@/lib/time";
 import type { ScheduledSlotReference, ScheduleSlot, Topic } from "@/lib/types";
@@ -28,7 +29,7 @@ export async function GET() {
           .from("topics")
           .select("*")
           .order("subject", { ascending: true })
-          .order("created_at", { ascending: false }),
+          .order("created_at", { ascending: true }),
         supabase
           .from("schedule_slots")
           .select("*")
@@ -69,10 +70,12 @@ export async function GET() {
       }
     }
 
-    const enriched = ((topics ?? []) as Topic[]).map((t) => ({
-      ...t,
-      scheduled_indices_this_week: scheduleMap[t.id] ?? {},
-    }));
+    const enriched = sortTopicsForDisplay(
+      ((topics ?? []) as Topic[]).map((t) => ({
+        ...t,
+        scheduled_indices_this_week: scheduleMap[t.id] ?? {},
+      }))
+    );
 
     return NextResponse.json({
       topics: enriched,

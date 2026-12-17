@@ -16,6 +16,79 @@ const LUNCH_START_MIN = 11 * 60 + 30; // 11:30
 const LUNCH_END_MIN = 13 * 60 + 30; // 13:30
 
 /**
+ * Thứ tự gốc 26 chuyên đề Tin học trong file Excel GO GO VOI 2027.xlsx.
+ */
+export const EXCEL_TOPIC_ORDER: string[] = [
+  "bfs - dfs",
+  "khớp cầu",
+  "tplt mạnh + dag + siêu đồ thị",
+  "dijkstra 1",
+  "dijkstra 2",
+  "rmq",
+  "segment tree + fenwick tree",
+  "sweepline",
+  "dsu",
+  "lca",
+  "euler tour",
+  "hash",
+  "trie",
+  "số học cơ bản",
+  "modulo, tổ hợp, bao hàm loại trừ",
+  "catalan",
+  "dp bitmask",
+  "dp digit",
+  "dp sos",
+  "dp nhân ma trận",
+  "kmp",
+  "dp thứ tự từ điển",
+  "dp on tree",
+  "hình học",
+  "chia căn",
+  "dp chia để trị",
+];
+
+const EXCEL_TOPIC_ORDER_MAP = new Map<string, number>(
+  EXCEL_TOPIC_ORDER.map((name, idx) => [name, idx])
+);
+
+function getTopicDisplayBucket(topic: Topic): number {
+  const doneCount = Object.keys(topic.completed_indices ?? {}).length;
+  const isCompleted =
+    topic.status === "completed" || doneCount >= topic.total_problems;
+  if (isCompleted) return 2; // Đã hoàn thành -> cuối danh sách
+  if (doneCount > 0) return 0; // Đang học -> đầu danh sách
+  return 1; // Chưa bắt đầu -> ở giữa
+}
+
+/**
+ * So sánh thứ tự hiển thị chuyên đề:
+ * 1. Đang học lên đầu (bucket 0) -> Chưa bắt đầu (bucket 1) -> Đã hoàn thành xuống cuối (bucket 2)
+ * 2. Trong cùng nhóm: chuyên đề thêm mới sau đứng trước (created_at mới hơn lên trước),
+ *    còn các chuyên đề gốc trong file Excel giữ nguyên đúng thứ tự gốc.
+ */
+export function compareTopicsForDisplay(a: Topic, b: Topic): number {
+  const bucketDiff = getTopicDisplayBucket(a) - getTopicDisplayBucket(b);
+  if (bucketDiff !== 0) return bucketDiff;
+
+  const idxA = EXCEL_TOPIC_ORDER_MAP.get(a.title.trim().toLowerCase()) ?? -1;
+  const idxB = EXCEL_TOPIC_ORDER_MAP.get(b.title.trim().toLowerCase()) ?? -1;
+
+  if (idxA === -1 && idxB === -1) {
+    const timeA = Date.parse(a.created_at) || 0;
+    const timeB = Date.parse(b.created_at) || 0;
+    if (timeA !== timeB) return timeB - timeA;
+    return a.title.localeCompare(b.title);
+  }
+  if (idxA === -1) return -1;
+  if (idxB === -1) return 1;
+  return idxA - idxB;
+}
+
+export function sortTopicsForDisplay<T extends Topic>(topics: T[]): T[] {
+  return [...topics].sort(compareTopicsForDisplay);
+}
+
+/**
  * Môn học giám sát tiến độ theo kho Chuyên đề [1..N] (mặc định là TIN).
  */
 export function isTopicTrackedSubject(subject: string): boolean {

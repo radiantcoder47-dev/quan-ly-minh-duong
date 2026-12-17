@@ -22,6 +22,7 @@ import {
   PixelTag,
   PixelViewportHud,
 } from "@/components/layout/PixelOverlayBadge";
+import { TinProgressWidget } from "@/components/layout/TinProgressWidget";
 import { useTelegram } from "@/components/layout/TelegramProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -212,7 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   "outline-1 outline-dashed outline-fuchsia-500"
               )}
             >
-              <div className="space-y-3">
+              <div className="flex-1 space-y-3 overflow-y-auto pr-0.5">
                 <nav aria-label="Điều hướng PC" className="space-y-1">
                   {NAV_ITEMS.map((item) => {
                     const Icon = item.icon;
@@ -263,6 +264,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </p>
                   </div>
                 </div>
+
+                <TinProgressWidget />
               </div>
 
               <div className="flex items-center justify-between border-t border-slate-100 pt-2">

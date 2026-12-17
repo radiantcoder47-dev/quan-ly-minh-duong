@@ -28,15 +28,15 @@ BEGIN
   END IF;
 
   -- ==========================================================================
-  -- 1. SEED KHO CHUYÊN ĐỀ (TOPICS)
+  -- 1. SEED KHO CHUYÊN ĐỀ (26 CHUYÊN ĐỀ TIN HỌC - GO GO VOI 2027 - TỔNG 384 BÀI)
   -- ==========================================================================
 
-  -- BFS - DFS: 15/15 bài (Đã hoàn thành)
-  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status)
+  -- 1. BFS - DFS: 15/15 bài (Đã hoàn thành)
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
   VALUES (
     'TIN',
     'BFS - DFS',
-    'https://oj.vnoi.info/problems/?search=dfs',
+    'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w24',
     15,
     jsonb_build_object(
       '1', to_char(v_today - 14, 'YYYY-MM-DD'),
@@ -55,15 +55,16 @@ BEGIN
       '14', to_char(v_today - 8, 'YYYY-MM-DD'),
       '15', to_char(v_today - 8, 'YYYY-MM-DD')
     ),
-    'completed'
+    'completed',
+    TIMESTAMPTZ '2026-11-01 00:00:00+00'
   ) RETURNING id INTO v_topic_bfs;
 
-  -- Khớp cầu: 4/8 bài
-  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status)
+  -- 2. Khớp cầu: 4/8 bài
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
   VALUES (
     'TIN',
     'Khớp cầu',
-    'https://oj.vnoi.info/problem/graph_',
+    'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w25',
     8,
     jsonb_build_object(
       '1', to_char(v_today - 3, 'YYYY-MM-DD'),
@@ -71,37 +72,68 @@ BEGIN
       '3', to_char(v_today - 2, 'YYYY-MM-DD'),
       '4', to_char(v_today - 2, 'YYYY-MM-DD')
     ),
-    'in_progress'
+    'in_progress',
+    TIMESTAMPTZ '2026-11-01 01:00:00+00'
   ) RETURNING id INTO v_topic_khop_cau;
 
-  -- TPLT mạnh + DAG: 0/12 bài
-  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status)
+  -- 3. TPLT mạnh + DAG + siêu đồ thị: 9/12 bài
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
   VALUES (
     'TIN',
-    'TPLT mạnh + DAG',
-    'https://oj.vnoi.info/problem/tjalg',
+    'TPLT mạnh + DAG + siêu đồ thị',
+    'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w26',
     12,
-    '{}'::jsonb,
-    'in_progress'
+    jsonb_build_object(
+      '1', to_char(v_today - 6, 'YYYY-MM-DD'),
+      '2', to_char(v_today - 6, 'YYYY-MM-DD'),
+      '3', to_char(v_today - 5, 'YYYY-MM-DD'),
+      '4', to_char(v_today - 5, 'YYYY-MM-DD'),
+      '5', to_char(v_today - 4, 'YYYY-MM-DD'),
+      '6', to_char(v_today - 4, 'YYYY-MM-DD'),
+      '7', to_char(v_today - 1, 'YYYY-MM-DD'),
+      '8', to_char(v_today - 1, 'YYYY-MM-DD'),
+      '9', to_char(v_today, 'YYYY-MM-DD')
+    ),
+    'in_progress',
+    TIMESTAMPTZ '2026-11-01 02:00:00+00'
   ) RETURNING id INTO v_topic_tplt;
 
-  -- Dijkstra: 0/11 bài
-  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status)
+  -- 4. Dijkstra 1: 11/11 bài (Đã hoàn thành)
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
   VALUES (
     'TIN',
-    'Dijkstra',
-    'https://oj.vnoi.info/problem/qbschool',
+    'Dijkstra 1',
+    'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w27',
     11,
-    '{}'::jsonb,
-    'in_progress'
+    jsonb_build_object(
+      '1', to_char(v_today - 9, 'YYYY-MM-DD'),
+      '2', to_char(v_today - 9, 'YYYY-MM-DD'),
+      '3', to_char(v_today - 8, 'YYYY-MM-DD'),
+      '4', to_char(v_today - 8, 'YYYY-MM-DD'),
+      '5', to_char(v_today - 7, 'YYYY-MM-DD'),
+      '6', to_char(v_today - 7, 'YYYY-MM-DD'),
+      '7', to_char(v_today - 6, 'YYYY-MM-DD'),
+      '8', to_char(v_today - 2, 'YYYY-MM-DD'),
+      '9', to_char(v_today - 2, 'YYYY-MM-DD'),
+      '10', to_char(v_today - 1, 'YYYY-MM-DD'),
+      '11', to_char(v_today, 'YYYY-MM-DD')
+    ),
+    'completed',
+    TIMESTAMPTZ '2026-11-01 03:00:00+00'
   ) RETURNING id INTO v_topic_dijkstra;
 
-  -- Segment tree + Fenwick tree: 15/30 bài
-  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status)
+  -- 5. Dijkstra 2 & 6. RMQ
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
+  VALUES
+    ('TIN', 'Dijkstra 2', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w28', 20, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 04:00:00+00'),
+    ('TIN', 'RMQ', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w31', 18, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 05:00:00+00');
+
+  -- 7. Segment tree + Fenwick tree: 15/30 bài
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
   VALUES (
     'TIN',
     'Segment tree + Fenwick tree',
-    'https://oj.vnoi.info/problem/segtree_itez1',
+    'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w32',
     30,
     jsonb_build_object(
       '1', to_char(v_today - 10, 'YYYY-MM-DD'),
@@ -120,8 +152,32 @@ BEGIN
       '14', to_char(v_today - 4, 'YYYY-MM-DD'),
       '15', to_char(v_today - 3, 'YYYY-MM-DD')
     ),
-    'in_progress'
+    'in_progress',
+    TIMESTAMPTZ '2026-11-01 06:00:00+00'
   ) RETURNING id INTO v_topic_segtree;
+
+  -- 8..26. Các chuyên đề còn lại trong lộ trình GO GO VOI 2027
+  INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status, created_at)
+  VALUES
+    ('TIN', 'Sweepline', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w35', 13, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 07:00:00+00'),
+    ('TIN', 'DSU', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w36', 16, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 08:00:00+00'),
+    ('TIN', 'LCA', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w37', 11, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 09:00:00+00'),
+    ('TIN', 'Euler tour', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w38', 13, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 10:00:00+00'),
+    ('TIN', 'Hash', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w39', 13, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 11:00:00+00'),
+    ('TIN', 'Trie', 'https://oj.vnoi.info/contest/gogovoi_gogovoi03_div1_w40', 13, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 12:00:00+00'),
+    ('TIN', 'Số học cơ bản', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week1', 24, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 13:00:00+00'),
+    ('TIN', 'Modulo, tổ hợp, bao hàm loại trừ', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week2', 21, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 14:00:00+00'),
+    ('TIN', 'Catalan', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week2_1', 13, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 15:00:00+00'),
+    ('TIN', 'DP bitmask', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week3', 15, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 16:00:00+00'),
+    ('TIN', 'DP digit', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week4', 12, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 17:00:00+00'),
+    ('TIN', 'DP SOS', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week5', 6, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 18:00:00+00'),
+    ('TIN', 'DP nhân ma trận', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week6', 11, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 19:00:00+00'),
+    ('TIN', 'KMP', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week7', 9, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 20:00:00+00'),
+    ('TIN', 'DP thứ tự từ điển', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week8', 11, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 21:00:00+00'),
+    ('TIN', 'DP on tree', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week9', 13, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 22:00:00+00'),
+    ('TIN', 'Hình học', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week10', 26, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-01 23:00:00+00'),
+    ('TIN', 'Chia căn', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week13', 23, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-02 00:00:00+00'),
+    ('TIN', 'DP chia để trị', 'https://oj.vnoi.info/contest/gogovoi_luyende02_week17', 7, '{}'::jsonb, 'in_progress', TIMESTAMPTZ '2026-11-02 01:00:00+00');
 
   -- IELTS Reading Test
   INSERT INTO public.topics (subject, title, problem_url, total_problems, completed_indices, status)
